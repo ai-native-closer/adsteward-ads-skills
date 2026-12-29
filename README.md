@@ -1,6 +1,6 @@
 # AdSteward Ads Skills
 
-Use [AdSteward Ads](skills/adsteward-ads/SKILL.md) to plan a launch, diagnose Google Ads and Meta Ads, check measurement and decide what to test next. One free install includes two weekly workflows, six analysis scripts and the field guides below. The scripts run locally with Python 3.10+. Try the synthetic examples without an account.
+Use [AdSteward Ads](skills/adsteward-ads/SKILL.md) to compare Google Ads and Meta Ads profit after returns, plan a budget test, check measurement and diagnose performance. One free install includes cross-channel budgeting, two weekly workflows, six focused reviews and the field guides below. The scripts run locally with Python 3.10+. Try the synthetic examples without an account.
 
 ## Install one skill
 
@@ -11,6 +11,28 @@ npx skills add ai-native-closer/adsteward-ads-skills --skill adsteward-ads
 ```
 
 Or download the [complete skill ZIP](https://github.com/ai-native-closer/adsteward-ads-skills/releases/latest/download/adsteward-ads.zip) and [sample reports](https://github.com/ai-native-closer/adsteward-ads-skills/releases/latest/download/sample-reports.zip). Use a client that supports local scripts to run the calculations.
+
+## Which channel earns more after refunds?
+
+> Use adsteward-ads on the portfolio example. I can move up to $20/day between Google and Meta. Which channel earns more after costs? Would the answer change if both platforms claimed an order?
+
+| Synthetic store example | Google | Meta |
+|---|---:|---:|
+| Platform-reported ROAS | 4.57× | 3.57× |
+| Store sales after refunds | $2,600 | $1,900 |
+| Contribution after product costs, other variable costs and ad spend | −$150 | +$440 |
+| Daily budget test | $100 → $92 | $80 → $88 |
+
+Two shared orders turn 42 records into 40 unique purchases. Even if both orders go to Google, it still loses $40. Meta's 10% test limit caps the shift at $8/day. Combined daily budget stays at $180.
+
+```sh
+python3 skills/adsteward-ads/scripts/portfolio.py --demo --out reports/channel-shift
+python3 skills/adsteward-ads/scripts/portfolio.py --demo --extra 20 --out reports/channel-growth
+```
+
+Run from the repository root. Open `portfolio.md` and trace both periods in `profit.csv`. See [store exports and budget assumptions](skills/adsteward-ads/references/portfolio.md) for the two CSV layouts, coverage checks and rollback criteria.
+
+## Where did this week's CPA change?
 
 > Use adsteward-ads to review the Google demo. Why did my CPA rise? I have $35 a day available. Which campaign could I test, what should I check first and when should I reverse the change?
 
@@ -47,7 +69,7 @@ Open `weekly.md` inside each output folder. Follow the links to the HTML reports
 
 ## Focused reviews
 
-Each of these six checks is also available as a smaller standalone installation for a single task. Existing install commands still work.
+Each of these six checks is also available as a smaller standalone installation for a single task. The cross-channel budget workflow and weekly reviews are included in the main `adsteward-ads` skill.
 
 **Would you block a search that spent $175.70 without a conversion in 30 days?** In this sample, an exact negative for `tent` matches 6 conversions over 90 days in the same ad group. A phrase negative matches 94, including 57 from `backpacking tent` alone. Expand a search term's details to see which queries each match type would block.
 

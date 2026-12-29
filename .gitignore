@@ -12,3 +12,5 @@ reports/
 !skills/adsteward-ads/assets/*/current.csv
 !skills/adsteward-ads/assets/*/previous.csv
 !skills/adsteward-ads/assets/*/history.csv
+!skills/adsteward-ads/assets/portfolio/spend.csv
+!skills/adsteward-ads/assets/portfolio/orders.csv

@@ -1,5 +1,7 @@
 # Budget pacing and incremental tests
 
+When choosing between Google and Meta, start with [store contribution and cross-channel budgets](portfolio.md). Check the proposed recipient's campaign constraints below before suggesting any actual setting.
+
 ## Work from the actual constraint
 
 Separate a monthly spend objective from the decision to grow a campaign. Confirm timezone, complete days, billing basis, committed spend, expected refunds, inventory and the daily owner of each budget. For a hard cap reserve a buffer for reporting delay and overdelivery.

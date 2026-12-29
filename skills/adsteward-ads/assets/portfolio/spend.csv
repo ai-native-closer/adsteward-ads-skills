@@ -1,0 +1,5 @@
+Store,Currency,Start,End,Channel,Spend,Reported revenue,Daily budget,Min daily,Max daily
+demo,USD,2026-05-15,2026-05-21,Google,700,3200,100,90,120
+demo,USD,2026-05-15,2026-05-21,Meta,560,2000,80,70,95
+demo,USD,2026-05-22,2026-05-28,Google,700,3200,100,90,120
+demo,USD,2026-05-22,2026-05-28,Meta,560,2000,80,70,95

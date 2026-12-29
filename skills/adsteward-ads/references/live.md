@@ -18,3 +18,5 @@ For AdSteward, start with `get_connection_status`. Confirm the intended account 
 Use one platform per review. Check pagination, row limits, filters, sampling and missing entities. Reconcile spend and selected outcomes to an independent total when available. Label any partial coverage explicitly. A top-N extract can support a scoped observation. It cannot establish full-account contribution, absent products or a complete allocation.
 
 Apply the same [weekly decisions](weekly.md) to matching live data. If complete exports are available locally, run the scripts. Otherwise show verified calculations, dates and missing fields. Report the read source and coverage. Keep proposals separate from any account action.
+
+For [cross-channel profit](portfolio.md), reconcile spend to each authorized source. Obtain store totals, collated refunds, costs and credit separately. Keep raw order keys local. Platform performance APIs alone cannot establish which orders are unique or how much inventory cost.

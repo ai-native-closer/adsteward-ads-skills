@@ -54,6 +54,8 @@ Read `weekly.md` for the joined decision. Follow relative links to the underlyin
 
 ## Reconcile channels
 
+With paid-order costs and aligned channel spend, use the [portfolio workflow](portfolio.md) to reconcile refunds, deduplicate orders and evaluate a budget test. Provide only the resulting aggregates to the agent.
+
 Match spend dates, taxes, geography, account currency and business scope. If a common source reports deduplicated paid acquisitions, divide aligned paid spend by that count. If it only gives all new customers, label the result blended acquisition cost across paid and organic. Keep attributed platform purchases separate.
 
 Example with $700 on Google and $500 on Meta. The platforms claim 19 and 17 purchases respectively. If the store has 30 distinct paid orders across those channels, the common order CPA is $40. The six-count gap alone cannot identify overlap or a faulty pixel. Compare reporting dates and attribution before moving spend.
