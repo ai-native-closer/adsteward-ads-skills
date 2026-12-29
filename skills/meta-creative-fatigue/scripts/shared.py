@@ -93,7 +93,7 @@ ALIASES = {
     "start": ["reporting starts", "reporting start", "报告开始日期"],
     "end": ["reporting ends", "reporting end", "报告结束日期"],
     "attribution": ["attribution setting", "attribution window"],
-    "platform": ["platform name", "ad platform"],
+    "platform": ["platform name", "ad platform", "platform"],
 }
 
 
@@ -1029,7 +1029,7 @@ def print_query_summary(rows, args):
     print("Local details: report.html and review.csv")
 
 
-def run(kind, title, level, required, demo, analyze):
+def load_review(kind, title, level, required, demo, argv=None):
     p = argparse.ArgumentParser(description=title)
     p.add_argument("current", type=Path, nargs="?")
     p.add_argument("--demo", action="store_true")
@@ -1066,6 +1066,7 @@ def run(kind, title, level, required, demo, analyze):
     p.add_argument("--cpa", type=float, help="Target cost per selected event")
     negative = level == "term"
     scaling = kind == "ads-scaling-advisor"
+    optional_budget = kind == "weekly-google"
     p.add_argument(
         "--history" if negative else "--previous", dest="comparison", type=Path
     )
@@ -1091,7 +1092,7 @@ def run(kind, title, level, required, demo, analyze):
             default=[],
             help="Selected literal term in current report",
         )
-    if scaling:
+    if scaling or optional_budget:
         p.add_argument("--roas", type=float)
         p.add_argument(
             "--headroom",
@@ -1102,7 +1103,7 @@ def run(kind, title, level, required, demo, analyze):
             "--step", type=float, default=10, help="Test increment, percent (max 20)"
         )
         p.add_argument("--min-events", type=int, default=10)
-    args = p.parse_args()
+    args = p.parse_args(argv)
     args.kind = kind
     args.title = title
     args.meta = kind.startswith("meta-")
@@ -1113,16 +1114,21 @@ def run(kind, title, level, required, demo, analyze):
     if args.demo:
         if args.current or args.comparison:
             p.error("Run --demo separately from your own files.")
-        args.current = ASSETS / "current.csv"
-        args.comparison = ASSETS / ("history.csv" if negative else "previous.csv")
+        # The combined skill namespaces each module's own example exports.
+        examples = ASSETS / kind if (ASSETS / kind).is_dir() else ASSETS
+        args.current = examples / "current.csv"
+        args.comparison = examples / ("history.csv" if negative else "previous.csv")
         args.end = date(2026, 5, 28)
         args.as_of = date(2026, 6, 5)
         args.lag = 7
         args.verified = True
         args.currency = "USD"
         args.days = 7
-        args.cpa = 40
-        vars(args).update(demo)
+        if args.cpa is None:
+            args.cpa = 40
+        for option, value in demo.items():
+            if option not in ("roas", "headroom") or getattr(args, option) is None:
+                setattr(args, option, value)
     if not args.current or not args.end:
         p.error("Supply a current CSV and --end YYYY-MM-DD, or --demo.")
     if not 1 <= args.days <= 366 or (args.lag is not None and args.lag < 0):
@@ -1135,7 +1141,9 @@ def run(kind, title, level, required, demo, analyze):
         not args.days <= args.history_days <= 366 or not 0 <= args.min_spend < 1e12
     ):
         p.error("History must cover the current window. Check the spend floor.")
-    if scaling:
+    if scaling or (
+        optional_budget and (args.roas is not None or args.headroom is not None)
+    ):
         if (
             not args.roas
             or not 0 < args.roas < 1e6
@@ -1211,27 +1219,45 @@ def run(kind, title, level, required, demo, analyze):
         args.notes.append(
             "Periods supplied by the operator. Check export filters, date coverage and event definition. Row references include the preamble and header."
         )
-        rows, custom = analyze(current, before, args)
-        rows.sort(key=lambda f: (f.priority, -f.item.spend, f.item.name))
-        spend, events, cpa = overview(current.values())
-        summary = {
-            "Spend": amount(spend),
-            "Events": f"{events:,.2f}".rstrip("0").rstrip("."),
-            "Blended CPA": amount(cpa),
-            **custom,
-        }
-        save(args, rows, summary)
-        print(title, "|", args.currency, "|", args.context)
-        print(" | ".join(f"{k} {v}" for k, v in summary.items()))
-        if negative and args.agent_summary:
-            print_query_summary(rows, args)
-            return
-        for row in rows[:5]:
-            print(f"{row.decision}: {row.item.name} — {row.evidence}")
-        print("Saved", args.out)
+        return args, current, before
     except (ValueError, OSError, csv.Error, OverflowError) as exc:
         if negative and args.agent_summary:
             p.error(
                 "Review failed. Check file paths, output folder, headers, dates and number formats locally."
             )
         p.error(str(exc))
+
+
+def write_review(args, current, before, analyze):
+    rows, custom = analyze(current, before, args)
+    rows.sort(key=lambda f: (f.priority, -f.item.spend, f.item.name))
+    spend, events, cpa = overview(current.values())
+    summary = {
+        "Spend": amount(spend),
+        "Events": count(events),
+        "Blended CPA": amount(cpa),
+        **custom,
+    }
+    save(args, rows, summary)
+    return rows, summary
+
+
+def run(kind, title, level, required, demo, analyze):
+    args, current, before = load_review(kind, title, level, required, demo)
+    try:
+        rows, summary = write_review(args, current, before, analyze)
+        print(title, "|", args.currency, "|", args.context)
+        print(" | ".join(f"{k} {v}" for k, v in summary.items()))
+        if level == "term" and args.agent_summary:
+            print_query_summary(rows, args)
+            return
+        for row in rows[:5]:
+            print(f"{row.decision}: {row.item.name} — {row.evidence}")
+        print("Saved", args.out)
+    except (ValueError, OSError, csv.Error, OverflowError) as exc:
+        message = str(exc)
+        if level == "term" and args.agent_summary:
+            message = (
+                "Review failed. Check the local output directory and file permissions."
+            )
+        argparse.ArgumentParser(description=title).error(message)

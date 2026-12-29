@@ -1,0 +1,5 @@
+Campaign,Campaign ID,Cost,Clicks,Impr.,Purchases,Purchases conversion value,Search lost IS (budget),Search lost IS (rank),Campaign status,Daily budget,Budget type,Days since edit,Budget limited
+Brand,101,500,780,8300,32,3520,20%,3%,Enabled,70,Individual,9,Yes
+Generic,102,1200,860,23000,40,4200,6%,12%,Enabled,240,Individual,8,Yes
+Accessories,103,120,120,4200,1,105,8%,18%,Enabled,50,Individual,10,No
+Mid funnel,104,480,360,6200,15,3300,4%,31%,Enabled,80,Individual,11,Yes

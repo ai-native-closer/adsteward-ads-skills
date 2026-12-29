@@ -1,12 +1,44 @@
 # AdSteward Ads Skills
 
-Six free, read-only reviews for Google Ads and Meta Ads. Bring CSV exports or try the synthetic examples. Each skill runs independently in a local Python environment and produces a browser report plus a spreadsheet-ready evidence table.
+Use [AdSteward Ads](skills/adsteward-ads/SKILL.md) to plan a launch, diagnose Google Ads and Meta Ads, check measurement and decide what to test next. One free install includes two weekly workflows, six analysis scripts and the field guides below. The scripts run locally with Python 3.10+. Try the synthetic examples without an account.
+
+## Install one skill
+
+For Claude Code, Codex and other [Agent Skills clients](https://skills.sh/docs/cli) with Node.js installed, run
+
+```sh
+npx skills add ai-native-closer/adsteward-ads-skills --skill adsteward-ads
+```
+
+Or download the [complete skill ZIP](https://github.com/ai-native-closer/adsteward-ads-skills/releases/latest/download/adsteward-ads.zip) and [sample reports](https://github.com/ai-native-closer/adsteward-ads-skills/releases/latest/download/sample-reports.zip). Use a client that supports local scripts to run the calculations.
+
+> Use adsteward-ads to review the Google demo. Why did my CPA rise? I have $35 a day available. Which campaign could I test, what should I check first and when should I reverse the change?
+
+| Weekly workflow | What the example finds | How that changes the decision |
+|---|---|---|
+| [Google campaigns](skills/adsteward-ads/references/google.md) → [budget](skills/adsteward-ads/references/budget.md) | Generic explains $15.31 of a $16.63 increase in blended CPA. Another campaign shows strong ROAS but loses 31% of impression share to rank. | Check Generic's tracking and landing pages. Hold the rank-constrained campaign. Model only $7/day for Brand, subject to an incrementality check. |
+| [Meta ad sets → creative](skills/adsteward-ads/references/meta.md) | Prospecting's link CTR change adds $15.73 to its CPA. One ad declines against a stable peer. Two Warm ads decline together. | Test Daybreak's first shot after checking placements. Investigate the shared change in Warm before replacing either ad. |
+
+Both workflows use one pair of exports per account. The agent can also work through [launch economics and experiment design](skills/adsteward-ads/references/plan.md), [tracking and attribution](skills/adsteward-ads/references/measurement.md), [lead quality and CRM outcomes](skills/adsteward-ads/references/leads.md) and [cross-channel reporting](skills/adsteward-ads/references/weekly.md). These guides use the business context you provide. All reviews are read-only.
+
+## Run a weekly review without an AI client
+
+Clone or [download the repository](https://github.com/ai-native-closer/adsteward-ads-skills/archive/refs/heads/main.zip). From the repository root run
+
+```sh
+python3 skills/adsteward-ads/scripts/weekly.py google --demo --out reports/google-week
+python3 skills/adsteward-ads/scripts/weekly.py meta --demo --out reports/meta-week
+```
+
+Open `weekly.md` inside each output folder. Follow the links to the HTML reports and check the source rows in `review.csv`. For Excel, install `openpyxl` and append `--xlsx`. Choose a fresh output folder for each run. See [weekly input requirements and commands](skills/adsteward-ads/references/weekly.md) for your own exports.
+
+## Focused reviews
+
+Each of these six checks is also available as a smaller standalone installation for a single task. Existing install commands still work.
 
 **Would you block a search that spent $175.70 without a conversion in 30 days?** In this sample, an exact negative for `tent` matches 6 conversions over 90 days in the same ad group. A phrase negative matches 94, including 57 from `backpacking tent` alone. Expand a search term's details to see which queries each match type would block.
 
 ![Sample report showing how a search-term exclusion can affect converting queries](examples/negative-review.png)
-
-## Choose a review
 
 | Question | Skill and sample inputs | What to look for in the example |
 |---|---|---|
@@ -17,29 +49,23 @@ Six free, read-only reviews for Google Ads and Meta Ads. Bring CSV exports or tr
 | Why did a bestseller stop selling? | [pmax-product-audit](skills/pmax-product-audit/) | Separate stalled, missing, unavailable and low-volume items in Shopping or Performance Max. |
 | Where could I test another $35/day? | [ads-scaling-advisor](skills/ads-scaling-advisor/) | Model a capped allocation. The 28× campaign has one purchase and gets no increase. |
 
-## Install one skill
-
-For Claude Code, Codex and other [Agent Skills clients](https://skills.sh/docs/cli) with Node.js installed, choose a skill from the table.
+### Install a single check
 
 ```sh
 npx skills add ai-native-closer/adsteward-ads-skills --skill negative-keyword-guard
 ```
 
-To choose several, omit the `--skill` option. If your client accepts ZIP uploads, download an individual skill from [Releases](https://github.com/ai-native-closer/adsteward-ads-skills/releases). Script execution requires a Python-capable environment.
-
-Try this in your agent:
+Individual ZIP files are available in [Releases](https://github.com/ai-native-closer/adsteward-ads-skills/releases). Try this question in your agent.
 
 > Use negative-keyword-guard on the bundled example. Show which searches would be affected by excluding “tent” at ad group level. Compare exact, phrase and broad match and explain what is still unknown.
 
-## Run without an AI client
-
-Clone or [download the repository](https://github.com/ai-native-closer/adsteward-ads-skills/archive/refs/heads/main.zip). From its root, use Python 3.10 or later.
+Or run the check from the repository root.
 
 ```sh
 python3 skills/negative-keyword-guard/scripts/review.py --demo --out reports/first-look
 ```
 
-Open `reports/first-look/report.html` and filter `review.csv` by decision. Use a fresh folder for the next review. For an Excel workbook, install `openpyxl` in the same Python environment and add `--xlsx`.
+Open `reports/first-look/report.html` and filter `review.csv` by decision.
 
 ### Review your own data
 
@@ -71,7 +97,7 @@ python3 tools/sync.py --check
 python3 -m unittest discover -s tests
 ```
 
-Edit the common engine in `tools/shared.py` and the import guide in `tools/export.md`. Run `python3 tools/sync.py` to copy them into the standalone folders. The tests run the same commands an installed skill uses from an unrelated working directory. The Excel test runs when openpyxl is present.
+Edit the common engine in `tools/shared.py`, the import guide in `tools/export.md` and each specialist's `scripts/review.py` at its source. Run `python3 tools/sync.py` to refresh the standalone copies and bundle the six modules and their example inputs in `adsteward-ads`. The weekly logic lives in `skills/adsteward-ads/scripts/weekly.py`. The tests run installed entry points from an unrelated working directory. The Excel test runs when openpyxl is present.
 
 For a parsing issue, share a synthetic row, headers, the command and the expected decision in [Issues](https://github.com/ai-native-closer/adsteward-ads-skills/issues). Keep customer reports and credentials private.
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "AdSteward Ads"
+  short_description: "Plan, diagnose and review Google and Meta ads"
+  default_prompt: "Use $adsteward-ads for my weekly paid media review. Explain what changed, what I should investigate first and whether I can increase spend."

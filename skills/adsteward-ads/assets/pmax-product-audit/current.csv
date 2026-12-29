@@ -1,0 +1,6 @@
+Campaign,Item ID,Title,Cost,Clicks,Purchases,Availability
+Shopping,0012,Field tent,320,350,0,in stock
+Shopping,0013,Travel mug,184,144,0,in stock
+Shopping,0014,Solar kit,36,14,0,in stock
+Shopping,0015,Blue tarp,219,170,10,in stock
+Shopping,0016,Trail lamp,102,84,0,out of stock

@@ -9,3 +9,6 @@ reports/
 *.tsv
 *.csv
 !skills/*/assets/*.csv
+!skills/adsteward-ads/assets/*/current.csv
+!skills/adsteward-ads/assets/*/previous.csv
+!skills/adsteward-ads/assets/*/history.csv

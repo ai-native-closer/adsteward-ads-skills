@@ -58,7 +58,7 @@ def gate(x, b, args):
     )
 
 
-def analyze(now, old, args):
+def analyze(now, old, args, *, review_holds=None):
     args.notes.append(
         f"Target {args.roas:g}× ROAS, {args.min_events} events per period, {args.step:g}% step, daily pool {amount(args.headroom)}. Require 90% pacing, confirmed budget pressure and a stable current window of at least seven days."
     )
@@ -74,7 +74,10 @@ def analyze(now, old, args):
 
     for key in sorted(now, key=rank):
         x, b = now[key], old.get(key)
-        d, action = gate(x, b, args)
+        if review_holds and key in review_holds:
+            d, action = "Review first", review_holds[key]
+        else:
+            d, action = gate(x, b, args)
         cap = x.fields.get("budget")
         step = 0
         proof = f"ROAS {amount(b.roas if b else None)} → {amount(x.roas)}. Pacing {pct(divide(x.spend / args.days, cap))}."
