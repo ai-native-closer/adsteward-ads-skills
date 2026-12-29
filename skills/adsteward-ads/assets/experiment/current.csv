@@ -1,0 +1,8 @@
+Experiment,Date,Currency,Control Google,Control Meta,Control spend,Control events,Control pre-ad contribution,Test Google,Test Meta,Test spend,Test events,Test pre-ad contribution
+channel-shift,2026-06-16,USD,100,80,177,5,210,92,88,178,6,218
+channel-shift,2026-06-17,USD,100,80,181,6,226,92,88,182,7,236
+channel-shift,2026-06-18,USD,100,80,173,5,187,92,88,174,5,193
+channel-shift,2026-06-19,USD,100,80,186,7,248,92,88,184,7,258
+channel-shift,2026-06-20,USD,100,80,180,6,225,92,88,180,6,238
+channel-shift,2026-06-21,USD,100,80,183,5,220,92,88,181,6,232
+channel-shift,2026-06-22,USD,100,80,180,6,234,92,88,181,6,245

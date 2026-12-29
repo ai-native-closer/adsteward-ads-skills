@@ -25,6 +25,8 @@ Pick one campaign boundary for each real constraint such as region, goal or inde
 
 ## Propose a reversible experiment
 
+For an eligible recommendation from this skill, [save a plan and review actual results](experiment.md) before proposing another change. Keep the success criterion, spend limit and check date available for the next review.
+
 Write a brief the operator can execute. Specify start conditions, eligible traffic, control, variant, split, success metric, minimum business improvement, quality guardrail, loss limit and review date. Use platform randomized experiments where available. A sequential before/after comparison remains sensitive to seasonality and auction changes.
 
 Example for an outdoor product. Keep the same offer, audience, landing page and product demonstration. Show the packed size in the first shot of the challenger and the setup step in the control. Use mature first-order CPA as the outcome and net contribution as a guardrail. If engagement rises while contribution falls, retain the control.

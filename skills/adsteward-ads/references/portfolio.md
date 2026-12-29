@@ -49,6 +49,8 @@ Use one period for accounting or the latest two adjacent, equal periods of at le
 
 ## Read the result
 
+For an eligible transfer or increase, [track the experiment](experiment.md) from this output directory. Check funding for each group and compare combined contribution after ads once the refund window closes.
+
 - Open `portfolio.md` first. Inspect `profit.csv` for both periods and `budget.csv` for the original settings and test. Combined and channel rows cover the same spend. Missing owner credit suppresses channel economics for the affected period. Conflicting date or money on one key requires a corrected export.
 - Net sales = sales − refunds. Contribution before ads = net sales − COGS − other variable costs. Subtract spend for contribution after ads. Further deduct fixed costs and taxes separately for company net income. Break-even net ROAS = net sales / positive contribution before ads. Per-order measures count unique placed orders including refunds. Order count differs from new customer count.
 - For each known dual claim, test both possible owners, including loss-making orders. The channel low and high values represent different assignments. The combined result is invariant. Missing claim data can hide additional overlap.

@@ -1,6 +1,6 @@
 # AdSteward Ads Skills
 
-Use [AdSteward Ads](skills/adsteward-ads/SKILL.md) to compare Google Ads and Meta Ads profit after returns, plan a budget test, check measurement and diagnose performance. One free install includes cross-channel budgeting, two weekly workflows, six focused reviews and the field guides below. The scripts run locally with Python 3.10+. Try the synthetic examples without an account.
+Use [AdSteward Ads](skills/adsteward-ads/SKILL.md) to compare Google Ads and Meta Ads profit after returns, plan a budget test and check whether the change paid off. One free install includes cross-channel budgeting, experiment tracking, two weekly workflows, six focused reviews and the field guides below. The scripts run locally with Python 3.10+. Try the synthetic examples without an account.
 
 ## Install one skill
 
@@ -31,6 +31,21 @@ python3 skills/adsteward-ads/scripts/portfolio.py --demo --extra 20 --out report
 ```
 
 Run from the repository root. Open `portfolio.md` and trace both periods in `profit.csv`. See [store exports and budget assumptions](skills/adsteward-ads/references/portfolio.md) for the two CSV layouts, coverage checks and rollback criteria.
+
+## Did the $8/day shift pay off?
+
+> Check whether the budgets actually changed. Have enough refunds come through to decide? Show me what happens if the best day is removed.
+
+The synthetic follow-up compares two equal-sized markets during the same seven days. Each spent $1,260. Contribution after ads was $290 in the control and $360 in the test. The $70 gain cleared the $35 minimum and still met the prorated minimum after dropping each day in turn.
+
+```sh
+python3 skills/adsteward-ads/scripts/experiment.py demo --out reports/follow-up
+python3 skills/adsteward-ads/scripts/experiment.py review reports/follow-up --as-of 2026-06-23 --out reports/early-check
+```
+
+Compare the two `readout.md` files. On June 23 the budgets can be checked. The first outcome review is July 7, after 14 full days for refunds. This is a business decision rule with a sensitivity check. It cannot prove causal lift.
+
+Use [your saved report](skills/adsteward-ads/references/experiment.md) to plan a channel shift, a Google budget increase or a Meta creative test. The skill checks the daily settings, spend limit, conversion lag, sample size and original performance thresholds before recommending what to keep or reverse.
 
 ## Where did this week's CPA change?
 

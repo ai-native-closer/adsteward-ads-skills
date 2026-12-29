@@ -52,6 +52,10 @@ Read `weekly.md` for the joined decision. Follow relative links to the underlyin
 - **Google.** Use [current](../assets/current.csv) and [prior](../assets/previous.csv) headers. Omit both `--roas` and `--headroom` for diagnosis alone. The integrated budget step needs explicit Purchases, matched purchase value, identical campaign lists, mature tracking and the [budget fields](budget.md). Campaign-level risks are applied before distributing the pool. Inspect the largest adverse CPA contribution and the largest offset. A query or SKU conclusion requires separate matching exports.
 - **Meta.** Use [current](../assets/meta-creative-fatigue/current.csv) and [prior](../assets/meta-creative-fatigue/previous.csv) headers. Check whether the parent ad set supports the proposed ad test. A standalone ad flag is a candidate. The weekly decision also requires a comparable peer, stable roster and an ad-set CPA increase led by link CTR. Verify placement mix before acting. Use campaign-level inputs for budgets.
 
+## Check last week's change
+
+For a Google capped increase or a Meta opening test, [prepare a daily log](experiment.md) from the complete output directory. Carry the plan forward. Compare actual settings and simultaneous groups before recommending a repeat or reversal.
+
 ## Reconcile channels
 
 With paid-order costs and aligned channel spend, use the [portfolio workflow](portfolio.md) to reconcile refunds, deduplicate orders and evaluate a budget test. Provide only the resulting aggregates to the agent.
