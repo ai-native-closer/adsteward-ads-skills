@@ -6,12 +6,32 @@ Use adjacent equal windows ending on the last mature account-local day. Reconcil
 
 | Data in hand | What it supports |
 |---|---|
+| One daily export for 14–63 days | Compare this week with last week and put the movement in context. With at least six suitable prior weeks, check the observed CPA range and median. |
 | Two Google campaign exports | Explain blended CPA change. Screen an incremental purchase budget when the required economics are present. |
 | Two Meta ad exports with link clicks | Derive ad sets from the same rows, then test whether an individual creative stands out. |
 | Only Meta ad sets, product rows or search terms | Use the corresponding [Meta](meta.md) or [Google](google.md) check. Keep the answer at the supplied level. |
 | One period | Describe current concentration, economics and obvious coverage gaps. Request a comparable baseline for change claims. |
 
-## Run from the skill directory
+## One daily export
+
+Use this route when a buyer wants to know whether a recent move warrants action. From the skill directory, use the [Google campaign](../assets/google-daily/current.csv) or [Meta ad](../assets/meta-daily/current.csv) daily layout. Use one account, one event and one row per active entity per day. Keep stable IDs. For Meta, use link clicks, with Reporting starts and Reporting ends both set to each day's date. Verify account totals against the platform.
+
+```sh
+python3 scripts/weekly.py google google-by-day.csv --daily --end 2026-05-28 --as-of 2026-06-05 --lag 7 --currency USD --cpa 40 --out google-history
+python3 scripts/weekly.py meta meta-by-day.csv --daily --end 2026-05-28 --as-of 2026-06-05 --lag 7 --currency USD --cpa 40 --out meta-history
+```
+
+Replace the dates and cost ceiling. Omit `--cpa` when no shared target applies. Pass `--verified` only after confirming event definitions, attribution and tracking. For a walkthrough, run `python3 scripts/weekly.py google --daily --demo --out example`.
+
+1. The last seven days through `--end` are compared with the previous seven. Rows after the cutoff and beyond 63 days are excluded. Each day in the last two weeks needs account coverage. For earlier weeks, history stops at the first missing date. Confirm whether missing rows mean no delivery or a filter. Never fill an unknown day with zeros.
+2. Read `weekly.md` and audit `history.csv`. Account and entity figures use the same spend. CPA uses total spend divided by total outcomes. The comparison uses six to eight consecutive **prior** weeks with positive spend and at least ten outcomes per week. A missing or thin week interrupts that series. The current week also needs sufficient volume. Treat the range as descriptive. Check seasonality, promotions and changes in the mix.
+3. Apply the buyer's target separately. Inspect the three leading positive target gaps or above-range exceptions. A target gap equals spend minus the target multiplied by outcomes. This measures distance from the goal. Check actual margin and incrementality before valuing an intervention.
+4. In the Google example, CPA rises from $30 to $39 inside a $30–$42 range. Generic's $1,155 for 21 purchases is $315 over the cost implied by a $40 target. Seven of its previous eight weeks also missed. Check Generic's query mix and rising CPC first.
+5. In the Meta example, the ad set meets its target. Keep the control while CPA is inside or below its historical range, or while history is insufficient. Recheck after another mature week. If the target is missed or CPA rises above the prior range, verify the ad-set driver, stable peers and placements before testing one opening. The next check date includes the stated conversion lag.
+
+Daily frequency, lost share and budget settings cannot represent the full window. Use the paired route below for a budget scenario or whole-window reach and frequency. Keep separate reports for different goals.
+
+## Two whole-window exports
 
 Follow the [export contract](export.md). Run either walkthrough with no account. These are independent synthetic examples.
 

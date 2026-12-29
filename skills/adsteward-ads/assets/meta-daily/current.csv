@@ -1,0 +1,127 @@
+Reporting starts,Reporting ends,Account ID,Campaign name,Ad set name,Ad ID,Ad name,Amount spent (USD),Impressions,Link clicks,Purchases
+2026-03-27,2026-03-27,example-meta,Trail,Prospecting,301,Daybreak,105,5020,101,2
+2026-03-27,2026-03-27,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-03-28,2026-03-28,example-meta,Trail,Prospecting,301,Daybreak,106,5040,102,1
+2026-03-28,2026-03-28,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-03-29,2026-03-29,example-meta,Trail,Prospecting,301,Daybreak,104,5000,100,2
+2026-03-29,2026-03-29,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-03-30,2026-03-30,example-meta,Trail,Prospecting,301,Daybreak,103,4980,99,2
+2026-03-30,2026-03-30,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-03-31,2026-03-31,example-meta,Trail,Prospecting,301,Daybreak,104,5000,100,3
+2026-03-31,2026-03-31,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-04-01,2026-04-01,example-meta,Trail,Prospecting,301,Daybreak,100,4920,96,1
+2026-04-01,2026-04-01,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-04-02,2026-04-02,example-meta,Trail,Prospecting,301,Daybreak,106,5040,102,3
+2026-04-02,2026-04-02,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-04-03,2026-04-03,example-meta,Trail,Prospecting,301,Daybreak,101,5020,101,2
+2026-04-03,2026-04-03,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-04-04,2026-04-04,example-meta,Trail,Prospecting,301,Daybreak,102,5040,102,1
+2026-04-04,2026-04-04,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-04-05,2026-04-05,example-meta,Trail,Prospecting,301,Daybreak,100,5000,100,2
+2026-04-05,2026-04-05,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-04-06,2026-04-06,example-meta,Trail,Prospecting,301,Daybreak,99,4980,99,2
+2026-04-06,2026-04-06,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-04-07,2026-04-07,example-meta,Trail,Prospecting,301,Daybreak,100,5000,100,3
+2026-04-07,2026-04-07,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-04-08,2026-04-08,example-meta,Trail,Prospecting,301,Daybreak,96,4920,96,1
+2026-04-08,2026-04-08,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-04-09,2026-04-09,example-meta,Trail,Prospecting,301,Daybreak,102,5040,102,3
+2026-04-09,2026-04-09,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-04-10,2026-04-10,example-meta,Trail,Prospecting,301,Daybreak,141,5020,101,2
+2026-04-10,2026-04-10,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-04-11,2026-04-11,example-meta,Trail,Prospecting,301,Daybreak,142,5040,102,1
+2026-04-11,2026-04-11,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-04-12,2026-04-12,example-meta,Trail,Prospecting,301,Daybreak,140,5000,100,2
+2026-04-12,2026-04-12,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-04-13,2026-04-13,example-meta,Trail,Prospecting,301,Daybreak,139,4980,99,2
+2026-04-13,2026-04-13,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-04-14,2026-04-14,example-meta,Trail,Prospecting,301,Daybreak,140,5000,100,3
+2026-04-14,2026-04-14,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-04-15,2026-04-15,example-meta,Trail,Prospecting,301,Daybreak,136,4920,96,1
+2026-04-15,2026-04-15,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-04-16,2026-04-16,example-meta,Trail,Prospecting,301,Daybreak,142,5040,102,3
+2026-04-16,2026-04-16,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-04-17,2026-04-17,example-meta,Trail,Prospecting,301,Daybreak,93,5020,101,2
+2026-04-17,2026-04-17,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-04-18,2026-04-18,example-meta,Trail,Prospecting,301,Daybreak,94,5040,102,1
+2026-04-18,2026-04-18,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-04-19,2026-04-19,example-meta,Trail,Prospecting,301,Daybreak,92,5000,100,2
+2026-04-19,2026-04-19,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-04-20,2026-04-20,example-meta,Trail,Prospecting,301,Daybreak,91,4980,99,2
+2026-04-20,2026-04-20,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-04-21,2026-04-21,example-meta,Trail,Prospecting,301,Daybreak,92,5000,100,3
+2026-04-21,2026-04-21,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-04-22,2026-04-22,example-meta,Trail,Prospecting,301,Daybreak,88,4920,96,1
+2026-04-22,2026-04-22,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-04-23,2026-04-23,example-meta,Trail,Prospecting,301,Daybreak,94,5040,102,3
+2026-04-23,2026-04-23,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-04-24,2026-04-24,example-meta,Trail,Prospecting,301,Daybreak,133,5020,101,2
+2026-04-24,2026-04-24,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-04-25,2026-04-25,example-meta,Trail,Prospecting,301,Daybreak,134,5040,102,1
+2026-04-25,2026-04-25,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-04-26,2026-04-26,example-meta,Trail,Prospecting,301,Daybreak,132,5000,100,2
+2026-04-26,2026-04-26,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-04-27,2026-04-27,example-meta,Trail,Prospecting,301,Daybreak,131,4980,99,2
+2026-04-27,2026-04-27,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-04-28,2026-04-28,example-meta,Trail,Prospecting,301,Daybreak,132,5000,100,3
+2026-04-28,2026-04-28,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-04-29,2026-04-29,example-meta,Trail,Prospecting,301,Daybreak,128,4920,96,1
+2026-04-29,2026-04-29,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-04-30,2026-04-30,example-meta,Trail,Prospecting,301,Daybreak,134,5040,102,3
+2026-04-30,2026-04-30,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-05-01,2026-05-01,example-meta,Trail,Prospecting,301,Daybreak,85,5020,101,2
+2026-05-01,2026-05-01,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-05-02,2026-05-02,example-meta,Trail,Prospecting,301,Daybreak,86,5040,102,1
+2026-05-02,2026-05-02,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-05-03,2026-05-03,example-meta,Trail,Prospecting,301,Daybreak,84,5000,100,2
+2026-05-03,2026-05-03,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-05-04,2026-05-04,example-meta,Trail,Prospecting,301,Daybreak,83,4980,99,2
+2026-05-04,2026-05-04,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-05-05,2026-05-05,example-meta,Trail,Prospecting,301,Daybreak,84,5000,100,3
+2026-05-05,2026-05-05,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-05-06,2026-05-06,example-meta,Trail,Prospecting,301,Daybreak,80,4920,96,1
+2026-05-06,2026-05-06,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-05-07,2026-05-07,example-meta,Trail,Prospecting,301,Daybreak,86,5040,102,3
+2026-05-07,2026-05-07,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-05-08,2026-05-08,example-meta,Trail,Prospecting,301,Daybreak,97,5020,101,2
+2026-05-08,2026-05-08,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-05-09,2026-05-09,example-meta,Trail,Prospecting,301,Daybreak,98,5040,102,1
+2026-05-09,2026-05-09,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-05-10,2026-05-10,example-meta,Trail,Prospecting,301,Daybreak,96,5000,100,2
+2026-05-10,2026-05-10,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-05-11,2026-05-11,example-meta,Trail,Prospecting,301,Daybreak,95,4980,99,2
+2026-05-11,2026-05-11,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-05-12,2026-05-12,example-meta,Trail,Prospecting,301,Daybreak,96,5000,100,3
+2026-05-12,2026-05-12,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-05-13,2026-05-13,example-meta,Trail,Prospecting,301,Daybreak,92,4920,96,1
+2026-05-13,2026-05-13,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-05-14,2026-05-14,example-meta,Trail,Prospecting,301,Daybreak,98,5040,102,3
+2026-05-14,2026-05-14,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-05-15,2026-05-15,example-meta,Trail,Prospecting,301,Daybreak,81,5020,101,2
+2026-05-15,2026-05-15,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-05-16,2026-05-16,example-meta,Trail,Prospecting,301,Daybreak,82,5040,102,1
+2026-05-16,2026-05-16,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-05-17,2026-05-17,example-meta,Trail,Prospecting,301,Daybreak,80,5000,100,2
+2026-05-17,2026-05-17,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-05-18,2026-05-18,example-meta,Trail,Prospecting,301,Daybreak,79,4980,99,2
+2026-05-18,2026-05-18,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-05-19,2026-05-19,example-meta,Trail,Prospecting,301,Daybreak,80,5000,100,3
+2026-05-19,2026-05-19,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-05-20,2026-05-20,example-meta,Trail,Prospecting,301,Daybreak,76,4920,96,1
+2026-05-20,2026-05-20,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-05-21,2026-05-21,example-meta,Trail,Prospecting,301,Daybreak,82,5040,102,3
+2026-05-21,2026-05-21,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3
+2026-05-22,2026-05-22,example-meta,Trail,Prospecting,301,Daybreak,117,5020,51,2
+2026-05-22,2026-05-22,example-meta,Trail,Prospecting,302,Field notes,41,5010,101,2
+2026-05-23,2026-05-23,example-meta,Trail,Prospecting,301,Daybreak,118,5040,52,1
+2026-05-23,2026-05-23,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,2
+2026-05-24,2026-05-24,example-meta,Trail,Prospecting,301,Daybreak,116,5000,50,2
+2026-05-24,2026-05-24,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,1
+2026-05-25,2026-05-25,example-meta,Trail,Prospecting,301,Daybreak,115,4980,49,2
+2026-05-25,2026-05-25,example-meta,Trail,Prospecting,302,Field notes,39,4990,99,3
+2026-05-26,2026-05-26,example-meta,Trail,Prospecting,301,Daybreak,116,5000,50,3
+2026-05-26,2026-05-26,example-meta,Trail,Prospecting,302,Field notes,40,5000,100,2
+2026-05-27,2026-05-27,example-meta,Trail,Prospecting,301,Daybreak,112,4920,46,1
+2026-05-27,2026-05-27,example-meta,Trail,Prospecting,302,Field notes,36,4960,96,1
+2026-05-28,2026-05-28,example-meta,Trail,Prospecting,301,Daybreak,118,5040,52,3
+2026-05-28,2026-05-28,example-meta,Trail,Prospecting,302,Field notes,42,5020,102,3

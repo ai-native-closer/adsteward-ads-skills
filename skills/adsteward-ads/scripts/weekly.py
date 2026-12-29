@@ -1,4 +1,4 @@
-"""Review a single pair of exports at two levels without double counting spend."""
+"""Review daily data or paired exports at two levels without double counting spend."""
 
 import argparse
 import csv
@@ -23,12 +23,7 @@ from shared import (
     period,
     write_review,
 )
-
-
-def inline(value):
-    # Exported names are text, including any embedded Markdown or line breaks.
-    safe_name = " ".join(value.split()).replace("`", "'")
-    return f"`{safe_name}`"
+from weekly_history import inline, summarize
 
 
 def label(item):
@@ -41,6 +36,8 @@ def section(args, folder, kind, title, now, old, analyze):
     config.kind = kind
     config.title = title
     config.out = args.out / folder
+    if args.daily:
+        config.comparison = args.current
     rows, _ = write_review(config, now, old, analyze)
     return rows
 
@@ -126,6 +123,11 @@ def google_week(args, now, old):
             f"Zero-event check: {label(zeros[0].item)}. {zeros[0].evidence} {zeros[0].action}"
         )
     lines += ["[Campaign evidence](campaigns/report.html)", "## Budget decision"]
+    if args.daily:
+        lines.append(
+            "Use whole-window campaign reports for a budget test. Recheck lost share, budget owner, purchase value and recent edits."
+        )
+        return lines
     if not args.mature or args.roas is None:
         lines.append(
             "Hold. A purchase budget test needs mature tracking, a ROAS floor and an approved extra daily limit."
@@ -207,7 +209,7 @@ def ad_sets(ads):
     return groups
 
 
-def meta_week(args, now, old):
+def meta_week(args, now, old, on_target_groups):
     groups = ad_sets(now)
     prior = ad_sets(old)
     args.notes.append(
@@ -235,7 +237,11 @@ def meta_week(args, now, old):
         "Meta creative fatigue review",
         now,
         old,
-        partial(creative_fatigue.analyze, eligible_groups=eligible_groups),
+        partial(
+            creative_fatigue.analyze,
+            eligible_groups=eligible_groups,
+            on_target_groups=on_target_groups,
+        ),
     )
     by_group = {}
     for row in creatives:
@@ -249,6 +255,7 @@ def meta_week(args, now, old):
         shared = [r for r in children if r.decision == "Shared decline"]
         tests = [r for r in children if r.decision == "Test a new hook"]
         pending = [r for r in children if r.decision == "Verify peers"]
+        watch = [r for r in children if r.decision == "Watch CPA"]
         if shared:
             names = ", ".join(label(r.item) for r in shared[:3])
             lines.append(
@@ -259,6 +266,10 @@ def meta_week(args, now, old):
             lines.append(
                 f"Test the opening of {label(test.item)} after checking placement mix. "
                 f"{test.evidence} Keep the original as control and compare mature CPA at equal exposure."
+            )
+        elif watch:
+            lines.append(
+                f"Hold the hook test for {label(watch[0].item)}. {watch[0].action}"
             )
         elif pending:
             lines.append(
@@ -282,7 +293,7 @@ def meta_week(args, now, old):
 def publish(args, now, old):
     if not old:
         raise ValueError(
-            "A weekly change needs --previous for the preceding equal-length window."
+            "Use --daily for one daily export or --previous for the preceding equal-length window."
         )
     platform = next(iter(args.scopes["platform"]), "").lower()
     valid = (
@@ -307,8 +318,16 @@ def publish(args, now, old):
     with tempfile.TemporaryDirectory(dir=target.parent) as work:
         args.out = Path(work) / "review"
         lines = header(args, now, old)
+        on_target_groups = {}
+        if args.daily:
+            args.out.mkdir()
+            history = [ad_sets(ads) for ads in args.weeks] if args.meta else args.weeks
+            context, on_target_groups = summarize(args, history)
+            lines.extend(context)
         lines.extend(
-            meta_week(args, now, old) if args.meta else google_week(args, now, old)
+            meta_week(args, now, old, on_target_groups)
+            if args.meta
+            else google_week(args, now, old)
         )
         (args.out / "weekly.md").write_text("\n\n".join(lines) + "\n", encoding="utf-8")
         os.rename(args.out, target)
@@ -332,7 +351,7 @@ if __name__ == "__main__":
         )
     else:
         inputs = load_review(
-            "meta-creative-fatigue",
+            "weekly-meta",
             "Weekly Meta review",
             "ad",
             common,

@@ -11,7 +11,7 @@ def signal(x, b):
     return relative(x.ctr, b.ctr)
 
 
-def analyze(now, old, args, *, eligible_groups=None):
+def analyze(now, old, args, *, eligible_groups=None, on_target_groups=None):
     args.notes.append(
         "A relative link CTR loss of at least 20% opens a check. Require 1,000 impressions in each window, 20 prior link clicks and 10 events per period for a test. A 20% CPA increase is the second signal. These are triage choices, not universal thresholds."
     )
@@ -94,6 +94,15 @@ def analyze(now, old, args, *, eligible_groups=None):
             if row.decision == "Test a new hook" and row.item.scope not in supported:
                 row.decision = "Verify peers"
                 row.action = "Check the ad-set driver, roster changes and comparable peers before testing."
+                row.priority = 2
+            elif (
+                row.decision == "Test a new hook"
+                and on_target_groups
+                and row.item.scope in on_target_groups
+            ):
+                row.decision = "Watch CPA"
+                band = on_target_groups[row.item.scope]
+                row.action = f"Ad-set CPA meets target. {band}. Recheck peer CTR and CPA after another mature week."
                 row.priority = 2
     return rows, {"Hook tests": sum(r.decision == "Test a new hook" for r in rows)}
 

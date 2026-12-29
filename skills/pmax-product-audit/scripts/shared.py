@@ -340,6 +340,17 @@ def period(args, baseline=False):
     return end - timedelta(days=days - 1), end
 
 
+def daily_date(row):
+    day = row.get("day") or row.get("start")
+    if not day or any(row.get(key, day) != day for key in ("day", "start", "end")):
+        raise ValueError(
+            "Use Day, Date or matching Reporting starts and ends for daily data."
+        )
+    if "day" not in row and "end" not in row:
+        raise ValueError("Include Reporting ends to verify daily rows.")
+    return date.fromisoformat(day)
+
+
 def read(path, args, level, required, baseline=False):
     labels, reader = load_rows(path)
     columns_used = columns(labels, args, required)
@@ -372,6 +383,11 @@ def read(path, args, level, required, baseline=False):
     grain_types = set()
     totals = 0
     start, end = period(args, baseline)
+    if args.daily:
+        windows = [{} for _ in range(9)]
+        days_seen = [set() for _ in windows]
+        outside = 0
+        start = end - timedelta(days=len(windows) * args.days - 1)
     for cells in reader:
         line = reader.line_num
         if not any(c.strip() for c in cells):
@@ -394,6 +410,26 @@ def read(path, args, level, required, baseline=False):
             totals += 1
             continue
         try:
+            if args.daily:
+                day = daily_date(row)
+                if not start <= day <= end:
+                    outside += 1
+                    continue
+                index = (end - day).days // args.days
+                groups = windows[index]
+                days_seen[index].add(day)
+                # Daily rates and settings cannot stand in for the full window,
+                # even when an entity only delivered on a single day.
+                for key in (
+                    "freq",
+                    "rank_loss",
+                    "budget_loss",
+                    "budget",
+                    "edit",
+                    "ownership",
+                    "limited",
+                ):
+                    row.pop(key, None)
             for k in ("account", "currency", "attribution", "platform"):
                 if k in row:
                     if not row[k]:
@@ -426,7 +462,7 @@ def read(path, args, level, required, baseline=False):
             grain_types.add(bool(day))
             if len(grain_types) > 1:
                 raise ValueError("Overlapping daily and whole-window data.")
-            grain = (key, detail, day)
+            grain = (key, detail, date.fromisoformat(day) if day else None)
             if grain in seen:
                 raise ValueError(
                     "Repeated entity and date. Remove breakdowns, or supply unique IDs."
@@ -480,6 +516,28 @@ def read(path, args, level, required, baseline=False):
             groups[key].add(row, metrics, line)
         except ValueError as exc:
             raise ValueError(f"{path.name} row {line}: {exc}") from exc
+    if args.daily:
+        for index, days in enumerate(days_seen):
+            if len(days) == args.days:
+                continue
+            week_end = end - timedelta(days=index * args.days)
+            missing = min(
+                {week_end - timedelta(days=i) for i in range(args.days)} - days
+            )
+            if index < 2:
+                raise ValueError(
+                    f"Missing daily coverage on {missing}. Verify the last 14 days, including zero-delivery days."
+                )
+            if any(days_seen[index:]):
+                args.history_gap = f"History stops before the incomplete week ending {week_end}. Check coverage on {missing}."
+                args.notes.append(args.history_gap)
+            windows = windows[:index]
+            break
+        args.notes.append(
+            f"{path.name} · {len(windows)} complete weeks through {end} · {outside} rows outside the 63-day window · {totals} totals skipped."
+        )
+        args.weeks = windows
+        return windows[0]
     if not groups:
         raise ValueError(f"{path.name} contains no usable records.")
     args.notes.append(
@@ -1070,7 +1128,13 @@ def load_review(kind, title, level, required, demo, argv=None):
     p.add_argument(
         "--history" if negative else "--previous", dest="comparison", type=Path
     )
-    p.set_defaults(scope="group")
+    p.set_defaults(scope="group", daily=False)
+    if kind.startswith("weekly-"):
+        p.add_argument(
+            "--daily",
+            action="store_true",
+            help="Split one daily export into up to nine complete weeks ending on --end.",
+        )
     if negative:
         p.add_argument(
             "--agent-summary",
@@ -1106,18 +1170,26 @@ def load_review(kind, title, level, required, demo, argv=None):
     args = p.parse_args(argv)
     args.kind = kind
     args.title = title
-    args.meta = kind.startswith("meta-")
+    args.meta = kind.startswith("meta-") or kind == "weekly-meta"
     args.scopes = defaultdict(set)
     args.positives = defaultdict(set)
     args.filled = 0
     args.notes = []
+    args.weeks = []
+    args.history_gap = None
+    if args.daily and (args.comparison or args.days != 7):
+        p.error("Use --daily with one export and seven-day windows. Omit --previous.")
     if args.demo:
         if args.current or args.comparison:
             p.error("Run --demo separately from your own files.")
         # The combined skill namespaces each module's own example exports.
-        examples = ASSETS / kind if (ASSETS / kind).is_dir() else ASSETS
+        sample = "meta-creative-fatigue" if kind == "weekly-meta" else kind
+        if args.daily:
+            sample = "meta-daily" if args.meta else "google-daily"
+        examples = ASSETS / sample if (ASSETS / sample).is_dir() else ASSETS
         args.current = examples / "current.csv"
-        args.comparison = examples / ("history.csv" if negative else "previous.csv")
+        if not args.daily:
+            args.comparison = examples / ("history.csv" if negative else "previous.csv")
         args.end = date(2026, 5, 28)
         args.as_of = date(2026, 6, 5)
         args.lag = 7
@@ -1171,7 +1243,7 @@ def load_review(kind, title, level, required, demo, argv=None):
     )
     try:
         current = read(args.current, args, level, required)
-        before = {}
+        before = args.weeks[1] if args.daily else {}
         if args.comparison:
             if args.current.samefile(args.comparison):
                 raise ValueError("Provide two distinct exports.")
@@ -1211,7 +1283,7 @@ def load_review(kind, title, level, required, demo, argv=None):
             args.notes.append(
                 f"{args.filled} missing outcome cells interpreted as zero by request."
             )
-        if not args.comparison:
+        if not before:
             args.notes.append("Single window only. No historical comparison available.")
         args.notes.append(
             f"Account: {next(iter(args.scopes['account']), 'unspecified')}. Currency: {args.currency}. Outcome: {next(iter(args.scopes['events header']))}. Value: {next(iter(args.scopes['value header']), 'unverified')}."

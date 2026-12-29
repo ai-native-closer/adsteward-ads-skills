@@ -21,6 +21,19 @@ Or download the [complete skill ZIP](https://github.com/ai-native-closer/adstewa
 
 Both workflows use one pair of exports per account. The agent can also work through [launch economics and experiment design](skills/adsteward-ads/references/plan.md), [tracking and attribution](skills/adsteward-ads/references/measurement.md), [lead quality and CRM outcomes](skills/adsteward-ads/references/leads.md) and [cross-channel reporting](skills/adsteward-ads/references/weekly.md). These guides use the business context you provide. All reviews are read-only.
 
+## Is a 30% jump in CPA unusual?
+
+Give the skill one daily export. It compares the latest complete week with up to eight earlier weeks and checks where costs missed the buyer's target. The [Google sample](skills/adsteward-ads/assets/google-daily/current.csv) goes from $30 to $39 per purchase, inside the prior $30–$42 range. One campaign still missed its $40 target in seven of eight prior weeks. Its current CPC rose 37.5% with the same conversion rate.
+
+Try the daily examples from the repository root. Open `weekly.md` for the decision and `history.csv` to trace the weekly totals.
+
+```sh
+python3 skills/adsteward-ads/scripts/weekly.py google --daily --demo --out reports/google-history
+python3 skills/adsteward-ads/scripts/weekly.py meta --daily --demo --out reports/meta-history
+```
+
+Use [your own export](skills/adsteward-ads/references/weekly.md#one-daily-export) with at least 14 days. The range needs six comparable prior weeks. For a purchase budget simulation use the paired campaign exports below.
+
 ## Run a weekly review without an AI client
 
 Clone or [download the repository](https://github.com/ai-native-closer/adsteward-ads-skills/archive/refs/heads/main.zip). From the repository root run

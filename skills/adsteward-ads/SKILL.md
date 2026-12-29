@@ -13,6 +13,7 @@ Read the relevant guide, then follow the evidence to the next question. The guid
 
 | Buyer asks | Start here | Follow the evidence |
 |---|---|---|
+| “CPA jumped this week. Is that unusual? I have one daily export.” | [Weekly history](references/weekly.md) | Compare the last complete week with up to eight earlier weeks. Check target misses by campaign or ad set, including when the blended account meets target. |
 | “Review this week. What should I do on Monday?” | [Weekly review](references/weekly.md) | Google campaigns → contribution → budget eligibility, or Meta ads → ad sets → peer comparison. Finish with the first decision. |
 | “I have a product, a sales goal and a budget. How do I launch?” | [Planning and experiments](references/plan.md) | Compute affordable CPA, select channel and objective, sketch campaigns and creatives, set a stopping rule. |
 | “Ads Manager and the store disagree. Are these numbers safe to use?” | [Measurement](references/measurement.md) | Trace a transaction or lead through collection, deduplication and attribution. Withhold scaling while the result is uncertain. |
@@ -39,6 +40,8 @@ A tracking discrepancy outranks an efficiency change. Availability and delivery 
 Lead with the decision and the strongest measured reason. Show the change in business units, what else could explain it and how to disprove it. Give a next check, what to hold, and a measurable criterion for continuing or reversing any test. Link the local outputs. Avoid a list of disconnected audit sections.
 
 ## Try a synthetic case
+
+Try `python3 scripts/weekly.py google --demo --daily --out google-history` for a 30% CPA increase inside the account's historical range. Identify the persistent campaign problem and explain the cost gap without promising savings. For Meta, compare `python3 scripts/weekly.py meta --demo --daily --out meta-history` with the same command using `--cpa 35 --out meta-stricter`. Explain why the same ad signals lead to different decisions.
 
 Run `python3 scripts/weekly.py google --demo --out google-week` or `python3 scripts/weekly.py meta --demo --out meta-week`. Start with `weekly.md` inside that directory. For a different Google test ceiling, supply `--headroom 5` to model $5/day.
 
