@@ -504,6 +504,7 @@ class Finding:
     priority: int
     before: Stats | None = None
     extra: dict = field(default_factory=dict)
+    matches: list[tuple[str, str, float, float | None]] = field(default_factory=list)
 
     def record(self):
         x, b = self.item, self.before
@@ -554,47 +555,393 @@ def common_hold(x, args):
     return ""
 
 
+REPORT_CSS = """
+:root{--ink:#202326;--muted:#5f666d;--line:#dcdfe2;--rule:#aeb4ba;--head:#f4f5f6;--selected:#edf3fa;--worse:#a3312a;--better:#28683f}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1360px;padding:18px 24px 32px;background:#fff;color:var(--ink);font:13px/1.42 "Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:18px;line-height:1.3;font-weight:600}
+h2{font-size:15px;line-height:1.35;font-weight:600}
+h3{font-size:13px;font-weight:600;margin-bottom:6px}
+.top{display:flex;justify-content:space-between;gap:6px 24px;flex-wrap:wrap;align-items:baseline}
+.muted,.prior{color:var(--muted)}
+.scope{display:flex;flex-wrap:wrap;gap:3px 24px;margin-top:5px;color:var(--muted)}
+.totals{display:flex;flex-wrap:wrap;gap:6px 32px;margin:12px 0 20px;padding:9px 0;border:solid var(--line);border-width:1px 0}
+.totals div{display:flex;gap:8px}.totals dt{color:var(--muted)}.totals dd{font-weight:600}
+.lead{margin-bottom:26px}
+.lead h2{font-size:20px}
+.lead .result{font-size:16px;line-height:1.45;margin:5px 0 4px}
+.panes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;margin-top:16px;align-items:start}
+.section{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;align-items:baseline;margin-bottom:7px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-weight:400}
+thead th{background:var(--head);color:#42484e;font-size:12px;line-height:1.3;font-weight:600;vertical-align:bottom;border-top:1px solid var(--line);border-bottom-color:var(--rule);overflow-wrap:normal}
+tbody th,.strong{font-weight:600}
+.num{text-align:right;white-space:nowrap}
+thead .num{white-space:normal}
+.prior,.context{display:block;font-size:12px;font-weight:400}
+.context{color:var(--muted)}
+.worse{color:var(--worse)}.better{color:var(--better)}
+.selected{background:var(--selected)}
+.period th{background:#fff;color:var(--muted);font-size:12px;padding-top:11px}
+.review .entity{width:17%}.review .finding{width:29%}
+.finding b{display:block;font-weight:600}
+.note{display:block;margin-top:3px;color:var(--muted)}
+.matches{table-layout:fixed}
+.matches th:nth-child(1){width:42%}.matches th:nth-child(2){width:26%}.matches th:nth-child(3){width:13%}
+summary{cursor:pointer;color:#1f5796}
+details[open] summary{margin-bottom:7px}
+details .matches{max-width:760px}
+footer{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);color:#454b51}
+footer ul{margin:6px 0 0;padding-left:17px;max-width:115ch}footer li{margin-bottom:4px}
+tr{break-inside:avoid}
+@media(max-width:760px){
+body{padding:14px 14px 28px;font-size:14px}
+.panes{grid-template-columns:minmax(0,1fr);gap:22px}
+.panes th,.panes td{padding:7px 5px}
+.matches th:nth-child(1){width:35%}.matches th:nth-child(2){width:25%}
+.review,.review tbody{display:block}
+.review thead{display:none}
+.review tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--rule);padding:8px 0}
+.review th,.review td{border:0;padding:5px 6px}
+.review .entity,.review .finding,.review .more{width:auto;grid-column:1/-1}
+.review .entity{order:-2;font-size:15px}.review .finding{order:-1}
+.review .num{text-align:left}
+.review .num::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;line-height:1.3;white-space:normal}
+.review .matches{display:table}.review .matches thead{display:table-header-group}.review .matches tbody{display:table-row-group}
+.review .matches tr{display:table-row}.review .matches th,.review .matches td{border-bottom:1px solid var(--line)}
+.review .matches .num{text-align:right}.review .matches .num::before{content:none}
+}
+@media print{body{max-width:none;padding:0;font-size:9pt}thead th,.selected{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+"""
+
+# Column heading, entity field and the parent fields shown beneath its name.
+REPORT_ENTITIES = {
+    "negative-keyword-guard": ("Search term", "term", ("campaign", "group")),
+    "google-ads-audit": ("Campaign", "campaign", ()),
+    "pmax-product-audit": ("Product", "sku", ("campaign",)),
+    "meta-ads-audit": ("Ad set", "group", ("campaign",)),
+    "meta-creative-fatigue": ("Ad", "ad", ("campaign", "group")),
+    "ads-scaling-advisor": ("Campaign", "campaign", ()),
+}
+
+
+def escape(value):
+    return html.escape(str(value))
+
+
+def count(x):
+    return f"{x:,.2f}".rstrip("0").rstrip(".") if x is not None else "n/a"
+
+
+def date_range(start, end):
+    return f"{start.day} {start:%b %Y} to {end.day} {end:%b %Y}"
+
+
+def outcome_name(args):
+    name = args.event_column or next(iter(args.scopes["events header"]))
+    return name[:1].upper() + name[1:]
+
+
+def entity_name(args, finding):
+    """Return the entity's own name and the context needed to locate it."""
+    if not finding.item.rows:
+        return finding.item.name, ""
+    _, key, parents = REPORT_ENTITIES[args.kind]
+    fields = finding.item.fields
+    code = fields.get("sku" if key == "sku" else key + "_id", "")
+    name = fields.get("product" if key == "sku" else key) or code
+    if key == "term" and args.scope == "campaign":
+        parents = ("campaign",)
+    context = [fields.get(p) or fields.get(p + "_id", "") for p in parents]
+    if code and code != name:
+        context.append(f"ID {code}")
+    return name, " / ".join(part for part in context if part)
+
+
+def compared(label, finding, measure, fmt):
+    """Build a numeric cell with the prior-period figure beneath the current one."""
+    current = fmt(measure(finding.item)) if finding.item.rows else "Absent"
+    prior = fmt(measure(finding.before)) if finding.before else ""
+    return label, current, prior, ""
+
+
+def change(label, value, fmt, detail="", higher_is_worse=True):
+    """Build a signed cell, colored by whether the movement helps or hurts."""
+    if value is None:
+        return label, "n/a", detail, ""
+    # Drop floating-point residue so an unchanged figure has no sign or color.
+    value = round(value, 6)
+    if not value:
+        return label, fmt(0).lstrip("+"), detail, ""
+    text = fmt(value)
+    tone = "worse" if (value > 0) == higher_is_worse else "better"
+    return label, text, detail, tone
+
+
+def signed_amount(x):
+    return f"{x:+,.2f}"
+
+
+def signed_pct(x):
+    return f"{x:+.1%}"
+
+
+def cost_per_click(stats):
+    return divide(stats.spend, stats.clicks)
+
+
+def bridge_cell(label, finding, effect, measure, fmt):
+    rates = fmt(measure(finding.item))
+    if finding.before:
+        rates = f"{fmt(measure(finding.before))} → {rates}"
+    return change(label, finding.extra.get(effect), signed_amount, rates)
+
+
+def negative_cells(args, f):
+    extra = f.extra
+    return [
+        (f"Cost, {args.days} days", amount(f.item.spend), "", ""),
+        (f"Conv., {args.days} days", count(f.item.conversions), "", ""),
+        ("Exact conv. blocked", count(extra["Exact events"]), "", ""),
+        ("Phrase conv. blocked", count(extra["Phrase events"]), "", ""),
+        ("Broad conv. blocked", count(extra["Broad events"]), "", ""),
+        ("Phrase value blocked", amount(extra["Phrase value"]), "", ""),
+        ("Broad value blocked", amount(extra["Broad value"]), "", ""),
+    ]
+
+
+def google_cells(args, f):
+    return [
+        compared("Cost", f, lambda s: s.spend, amount),
+        compared(outcome_name(args), f, lambda s: s.conversions, count),
+        compared("CPA", f, lambda s: s.cpa, amount),
+        change("Effect on account CPA", f.extra["CPA contribution"], signed_amount),
+        compared("Avg. CPC", f, cost_per_click, amount),
+        compared("Conv. rate", f, lambda s: s.cvr, pct),
+        ("Lost IS (budget)", pct(f.extra.get("Lost budget")), "", ""),
+        ("Lost IS (rank)", pct(f.extra.get("Lost rank")), "", ""),
+    ]
+
+
+def pmax_cells(args, f):
+    stock = f.item.fields.get("inventory") or "n/a"
+    return [
+        compared("Cost", f, lambda s: s.spend, amount),
+        compared("Clicks", f, lambda s: s.clicks, count),
+        compared(outcome_name(args), f, lambda s: s.conversions, count),
+        compared("CPA", f, lambda s: s.cpa, amount),
+        compared("Conv. rate", f, lambda s: s.cvr, pct),
+        ("Availability", stock, "", ""),
+    ]
+
+
+def meta_cells(args, f):
+    prior_cpa = amount(f.before.cpa) if f.before else "n/a"
+    return [
+        compared("Amount spent", f, lambda s: s.spend, amount),
+        compared(outcome_name(args), f, lambda s: s.conversions, count),
+        ("Prior CPA", prior_cpa, "", ""),
+        bridge_cell("CPM effect", f, "CPM effect", lambda s: s.cpm, amount),
+        bridge_cell("Link CTR effect", f, "Link CTR effect", lambda s: s.ctr, pct),
+        bridge_cell(
+            "Events per click effect", f, "Events/click effect", lambda s: s.cvr, pct
+        ),
+        ("Current CPA", amount(f.item.cpa), "", "strong"),
+    ]
+
+
+def fatigue_cells(args, f):
+    return [
+        compared("Amount spent", f, lambda s: s.spend, amount),
+        compared("Impressions", f, lambda s: s.impressions, count),
+        compared("Frequency", f, lambda s: s.fields.get("freq"), amount),
+        compared("Link CTR", f, lambda s: s.ctr, pct),
+        change("CTR change", f.extra["CTR change"], signed_pct, higher_is_worse=False),
+        compared(outcome_name(args), f, lambda s: s.conversions, count),
+        compared("CPA", f, lambda s: s.cpa, amount),
+        change("CPA change", f.extra["CPA change"], signed_pct),
+    ]
+
+
+def scaling_cells(args, f):
+    budget = f.extra["Current daily budget"]
+    extra = f.extra["Extra per day"]
+    return [
+        ("Daily budget", amount(budget), "", ""),
+        ("Extra per day", signed_amount(extra) if extra else "0.00", "", "strong"),
+        ("Test budget", amount(f.extra["Test daily budget"]), "", ""),
+        ("Pacing", pct(divide(f.item.spend / args.days, budget)), "", ""),
+        compared(outcome_name(args), f, lambda s: s.conversions, count),
+        compared("CPA", f, lambda s: s.cpa, amount),
+        compared("ROAS", f, lambda s: s.roas, amount),
+        ("ROAS at 20% less value", amount(f.extra["Downside ROAS"]), "", ""),
+    ]
+
+
+REPORT_CELLS = {
+    "negative-keyword-guard": negative_cells,
+    "google-ads-audit": google_cells,
+    "pmax-product-audit": pmax_cells,
+    "meta-ads-audit": meta_cells,
+    "meta-creative-fatigue": fatigue_cells,
+    "ads-scaling-advisor": scaling_cells,
+}
+
+
+def match_table(matches):
+    blocked_by = {
+        "Exact": "Exact, phrase, broad",
+        "Phrase": "Phrase, broad",
+        "Broad": "Broad",
+    }
+    lines = "".join(
+        f"<tr><td>{escape(term)}</td><td>{blocked_by[kind]}</td>"
+        f'<td class="num">{count(conversions)}</td><td class="num">{amount(value)}</td></tr>'
+        for term, kind, conversions, value in matches
+    )
+    return f"""<table class="matches"><thead><tr><th scope="col">Search term</th>
+<th scope="col">Blocked by</th><th scope="col" class="num">Conv.</th>
+<th scope="col" class="num">Conv. value</th></tr></thead><tbody>{lines}</tbody></table>"""
+
+
+def exposure_sentence(args, finding):
+    extra = finding.extra
+    recent = (
+        f"{amount(finding.item.spend)} {args.currency} spent in {args.days} days, "
+        f"{count(finding.item.conversions)} conversions."
+    )
+    if extra["Broad events"] is None:
+        return finding.evidence
+    if not extra["Broad events"]:
+        return f"{recent} No converting search terms matched in {args.history_days} days of history."
+    kind = "Phrase" if extra["Phrase events"] else "Broad"
+    exposed = f"{count(extra[kind + ' events'])} conversions"
+    if extra[kind + " value"] is not None:
+        exposed += f" worth {amount(extra[kind + ' value'])} {args.currency}"
+    return (
+        f"{recent} A {kind.lower()} match negative would have blocked "
+        f"{exposed} over {args.history_days} days."
+    )
+
+
+def negative_lead(args, finding):
+    """Show the first term's recent cost beside the history a negative would block."""
+    name, context = entity_name(args, finding)
+    x, extra = finding.item, finding.extra
+    term = clean(name)
+    notation = {"Exact": f"[{term}]", "Phrase": f'"{term}"', "Broad": term}
+    exposure = "".join(
+        f'<tr><td>{kind} <span class="muted">{escape(text)}</span></td><td></td>'
+        f'<td class="num strong">{count(extra[kind + " events"])}</td>'
+        f'<td class="num strong">{amount(extra[kind + " value"])}</td></tr>'
+        for kind, text in notation.items()
+    )
+    matches = finding.matches
+    if matches:
+        listing = match_table(matches[:8])
+        if len(matches) > 8:
+            listing += (
+                f"<details><summary>{len(matches) - 8} more search terms</summary>"
+                f"{match_table(matches[8:])}</details>"
+            )
+    elif extra["Broad events"] == 0:
+        listing = "<p>No converting search terms matched.</p>"
+    else:
+        listing = "<p>Matching search terms are unavailable for this history.</p>"
+    return f"""<section class="lead"><h2>{escape(name)}</h2><span class="context">{escape(context)}</span>
+<p class="result">{escape(exposure_sentence(args, finding))}</p>
+<p><b>{escape(finding.decision)}.</b> {escape(finding.action)}</p>
+<div class="panes"><div><h3>Recent cost and negative match exposure</h3>
+<table><thead><tr><th scope="col">Period and match type</th><th scope="col" class="num">Cost</th>
+<th scope="col" class="num">Conv.</th><th scope="col" class="num">Conv. value</th></tr></thead><tbody>
+<tr class="period"><th colspan="4" scope="colgroup">Last {args.days} days, this search term</th></tr>
+<tr><td>{escape(name)}</td><td class="num strong">{amount(x.spend)}</td>
+<td class="num strong">{count(x.conversions)}</td><td class="num strong">{amount(x.value)}</td></tr>
+<tr class="period"><th colspan="4" scope="colgroup">Last {args.history_days} days, blocked if added as a negative</th></tr>
+{exposure}</tbody></table></div>
+<div><h3>Converting search terms it would block, last {args.history_days} days</h3>{listing}</div></div></section>"""
+
+
+def review_row(args, finding, selected):
+    name, context = entity_name(args, finding)
+    cells = "".join(
+        f'<td class="num {tone}" data-label="{escape(label)}">{escape(value)}'
+        + (f'<span class="prior">{escape(detail)}</span>' if detail else "")
+        + "</td>"
+        for label, value, detail, tone in REPORT_CELLS[args.kind](args, finding)
+    )
+    note = ""
+    screen = money_screen(finding.item, args)
+    if screen and screen[1] in finding.evidence:
+        note = screen[1]
+    elif finding.extra.get("Recent conflicts outside history"):
+        note = finding.evidence
+    if note:
+        note = f'<span class="note">{escape(note)}</span>'
+    row_class = ' class="selected"' if selected else ""
+    return f"""<tr{row_class}><th scope="row" class="entity" title="{escape(finding.item.name)}">{escape(name)}<span class="context">{escape(context)}</span></th>
+{cells}<td class="finding"><b>{escape(finding.decision)}</b>{escape(finding.action)}{note}</td></tr>"""
+
+
+def review_table(args, rows):
+    negative = args.kind == "negative-keyword-guard"
+    columns = REPORT_CELLS[args.kind](args, rows[0])
+    headings = "".join(
+        f'<th scope="col" class="num">{escape(label)}</th>' for label, *_ in columns
+    )
+    body = []
+    for position, finding in enumerate(rows):
+        selected = negative and position == 0
+        body.append(review_row(args, finding, selected))
+        matches = finding.matches
+        if matches and not selected:
+            noun = "term" if len(matches) == 1 else "terms"
+            body.append(
+                f'<tr><td class="more" colspan="{len(columns) + 2}"><details>'
+                f"<summary>{len(matches)} converting search {noun} matching {escape(entity_name(args, finding)[0])}</summary>"
+                f"{match_table(matches)}</details></td></tr>"
+            )
+    return f"""<table class="review"><thead><tr><th scope="col" class="entity">{REPORT_ENTITIES[args.kind][0]}</th>
+{headings}<th scope="col" class="finding">Finding and next step</th></tr></thead><tbody>{"".join(body)}</tbody></table>"""
+
+
 def render_html(args, rows, summary):
-    esc = lambda v: html.escape(str(v))
-    cards = []
-    for f in rows:
-        stats = f.item
-        totals = (
-            f"{amount(stats.spend)}<small>{stats.conversions:g} events</small>"
-            if stats.rows
-            else "Absent"
-        )
-        cards.append(f"""<article data-priority="{f.priority}">
-        <div><b>{esc(f.decision)}</b><h2>{esc(stats.name)}</h2></div>
-        <div><p>{esc(f.evidence)}</p><strong>{esc(f.action)}</strong></div>
-        <div class="num">{totals}</div></article>""")
-    stats = "".join(
-        f"<div><small>{esc(k)}</small><em>{esc(v)}</em></div>"
+    negative = args.kind == "negative-keyword-guard"
+    scope = [date_range(*period(args))]
+    if args.comparison:
+        label = "History" if negative else "Compared with"
+        scope.append(f"{label} {date_range(*period(args, True))}")
+    scope += [f"Outcome: {outcome_name(args)}", args.context]
+    scope_line = "".join(f"<span>{escape(v)}</span>" for v in scope)
+    totals = "".join(
+        f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>"
         for k, v in summary.items()
     )
-    notes = "".join(f"<li>{esc(v)}</li>" for v in args.notes)
-    return f"""<!DOCTYPE html><html lang="en"><meta charset="utf-8">
+    if rows:
+        hint = ""
+        if negative:
+            hint = f"Blocked figures cover {args.history_days} days. Match types overlap, so do not add them."
+        elif args.comparison and args.kind == "meta-ads-audit":
+            hint = "Prior CPA plus the three effects equals current CPA. Smaller figures show the prior period."
+        elif args.comparison:
+            hint = "Smaller figures show the prior period."
+        lead = negative_lead(args, rows[0]) if negative else ""
+        content = f"""{lead}<section><div class="section"><h2>Review list</h2><span class="muted">{hint}</span></div>
+{review_table(args, rows)}</section>"""
+    else:
+        content = "<p>No rows met the selection rules. See data and method below.</p>"
+    notes = "".join(f"<li>{escape(v)}</li>" for v in args.notes)
+    source = "Sample data" if args.demo else "Exported report data"
+    return f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>{esc(args.title)}</title>
-<style>
-*{{box-sizing:border-box}}body{{margin:auto;max-width:1200px;padding:38px;background:#f6f6f0;color:#18312f;font:17px/1.48 system-ui,sans-serif}}
-header,section,article{{display:grid;gap:22px;align-items:start}}header{{grid-template-columns:1fr auto;font-weight:650}}
-h1{{font-size:clamp(28px,4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:36px 0 22px}}
-section{{grid-template-columns:repeat(4,1fr);background:#103c38;color:#fff;padding:22px 26px;border-radius:12px;margin:15px 0 20px}}
-em{{display:block;font:600 27px/1.45 system-ui;font-variant-numeric:tabular-nums}}small{{display:block;font-size:14px;font-weight:450;opacity:.86}}
-article{{background:#fff;border:1px solid #dce1d9;border-radius:11px;padding:20px;grid-template-columns:1.1fr 2fr .56fr;margin:10px 0;break-inside:avoid;overflow-wrap:anywhere}}
-b{{color:#11644e;font-size:14px;letter-spacing:.06em;text-transform:uppercase}}[data-priority="1"] b{{color:#a73e1f}}
-h2{{font-size:18px;line-height:1.4;margin:7px 0 0}}p{{margin:0 0 8px}}strong{{font-weight:600;color:#114f46}}.num{{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}}footer{{margin-top:26px;font-size:14px}}
-@media(max-width:750px){{body{{padding:17px}}article{{grid-template-columns:1fr;gap:10px}}.num{{text-align:left}}section{{grid-template-columns:1fr 1fr}}}}
-@media print{{body{{padding:0;font-size:11pt}}section{{color:#17312e;border:1px solid}}}}
-</style><header><span>AdSteward / Paid media</span><span>{"Sample data · " if args.demo else ""}{esc(args.currency)} · Read only</span></header>
-<h1>{esc(args.title)}</h1>
-{period(args)[0]} – {args.end} · {esc(args.event_column or next(iter(args.scopes["events header"])))} · {esc(args.context)}
-<section>{stats}</section>
-<small>Review queue · Spend and events at right refer to the current period</small>
-{"".join(cards) or "<p>No rows met the selection rules. See coverage below.</p>"}
-<footer><strong>Coverage and assumptions</strong><ul>{notes}</ul></footer></html>"""
+<title>{escape(args.title)}</title><style>{REPORT_CSS}</style></head><body>
+<header><div class="top"><h1>{escape(args.title)}</h1><span><b>{source}</b> <span class="muted">/ {escape(args.currency)} / Read only / AdSteward</span></span></div>
+<div class="scope">{scope_line}</div></header>
+<dl class="totals">{totals}</dl>
+<main>{content}</main>
+<footer><h2>Data and method</h2><ul>{notes}</ul></footer></body></html>"""
 
 
 def safe(value):

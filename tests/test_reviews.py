@@ -134,6 +134,25 @@ class ReviewTests(unittest.TestCase):
             rows["Camping / Tents / northwind sale"]["Decision"], "Protect"
         )
 
+    def test_report_shows_scoped_matches_once_per_candidate(self):
+        self.sample(NEG)
+        page = (self.out / "report.html").read_text()
+        lead = page.split('<section class="lead">', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(lead.count("<tr><td>backpacking tent</td>"), 1)
+        self.assertIn("4 person camping tent</td><td>Phrase, broad", lead)
+        self.assertIn("tent repair kit</td><td>Phrase, broad", lead)
+        self.assertIn("tent</td><td>Exact, phrase, broad", lead)
+        self.assertIn("25,684.09", lead)
+        self.assertNotIn("9,700.00", lead)  # Rentals is a different ad group.
+        self.assertIn("poles used outdoors</td><td>Broad", page)
+
+    def test_search_term_detail_escapes_exported_text(self):
+        data = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,hat,60,0\n"
+        self.real(NEG, data, data + "C,A,<em> hat,103,3\n")
+        page = (self.out / "report.html").read_text()
+        self.assertIn("&lt;em&gt; hat", page)
+        self.assertNotIn("<em> hat", page)
+
     def test_campaign_scope(self):
         s = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,tea,5,0\n"
         r = self.real(

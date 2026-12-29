@@ -169,7 +169,14 @@ def analyze(now, old, args):
                 "Verify unrelated intent, lag, hidden queries and positive coverage before any exact exclusion.",
                 2,
             )
-        findings.append(Finding(x, decision, proof, action, p, None, metrics))
+        # A query belongs to its narrowest match type only, so detail rows add up.
+        details = []
+        if not gaps:
+            for result in examples:
+                query = result.fields["term"]
+                kind = match(tokens(query), tokens(x.fields["term"]))
+                details.append((query, kind, result.conversions, result.value))
+        findings.append(Finding(x, decision, proof, action, p, None, metrics, details))
     return findings, {"Queries checked": len(findings)}
 
 

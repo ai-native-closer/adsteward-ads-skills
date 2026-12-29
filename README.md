@@ -2,7 +2,7 @@
 
 Six free, read-only reviews for Google Ads and Meta Ads. Bring CSV exports or try the synthetic examples. Each skill runs independently in a local Python environment and produces a browser report plus a spreadsheet-ready evidence table.
 
-**Would you block a search that spent $175.70 without a conversion?** In this sample, an exact negative would match 6 historical conversions in the ad group. A phrase negative would match 94. The report includes the conflicting searches so you can check the decision yourself.
+**Would you block a search that spent $175.70 without a conversion in 30 days?** In this sample, an exact negative for `tent` matches 6 conversions over 90 days in the same ad group. A phrase negative matches 94, including 57 from `backpacking tent` alone. Expand a search term's details to see which queries each match type would block.
 
 ![Sample report showing how a search-term exclusion can affect converting queries](examples/negative-review.png)
 
