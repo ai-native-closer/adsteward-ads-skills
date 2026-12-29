@@ -1,0 +1,4 @@
+interface:
+  display_name: "Meta Ads funnel audit"
+  short_description: "Meta Ads funnel audit from CSV exports"
+  default_prompt: "Use $meta-ads-audit on my exports. Did CPM, link CTR or purchases per click move CPA?"

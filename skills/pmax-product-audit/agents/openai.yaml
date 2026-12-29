@@ -1,0 +1,4 @@
+interface:
+  display_name: "PMax product audit"
+  short_description: "PMax product audit from CSV exports"
+  default_prompt: "Use $pmax-product-audit on my exports. Which previously productive SKUs stopped selling?"

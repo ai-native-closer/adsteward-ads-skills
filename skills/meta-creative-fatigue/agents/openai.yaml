@@ -1,0 +1,4 @@
+interface:
+  display_name: "Meta creative fatigue review"
+  short_description: "Meta creative fatigue review from CSV exports"
+  default_prompt: "Use $meta-creative-fatigue on my exports. Is one creative wearing out or is the whole ad set slowing down?"

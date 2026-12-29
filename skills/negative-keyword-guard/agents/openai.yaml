@@ -1,0 +1,4 @@
+interface:
+  display_name: "Google Ads negative keyword guard"
+  short_description: "Google Ads negative keyword guard from CSV exports"
+  default_prompt: "Use $negative-keyword-guard on my exports. Would a phrase negative also block valuable longer searches?"

@@ -1,0 +1,6 @@
+Campaign,Campaign ID,Cost,Clicks,Impr.,Conversions,Search lost IS (budget),Search lost IS (rank),Campaign status
+Brand,101,480,720,8000,32,23%,4%,Enabled
+Generic,102,1620,900,24000,18,5%,27%,Enabled
+Accessories,103,160,150,4900,0,4%,9%,Enabled
+Mid funnel,104,520,420,7100,15,4%,31%,Enabled
+Total: Campaigns,,2780,2190,44000,65,,,

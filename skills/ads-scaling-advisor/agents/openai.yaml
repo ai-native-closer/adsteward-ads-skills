@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ad budget scaling review"
+  short_description: "Ad budget scaling review from CSV exports"
+  default_prompt: "Use $ads-scaling-advisor on my exports. Which campaigns qualify for a capped budget experiment?"

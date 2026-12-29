@@ -1,0 +1,5 @@
+Campaign name,Ad set name,Ad set ID,Amount spent (USD),Impressions,Link clicks,Purchases,Attribution setting
+Spring,New customers,201,1800,90000,1800,30,7-day click
+Spring,Returning,202,1200,50000,900,40,7-day click
+Spring,Lookalikes,203,840,70000,700,14,7-day click
+Spring,Test,204,220,12000,170,4,7-day click

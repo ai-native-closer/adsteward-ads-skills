@@ -1,0 +1,4 @@
+interface:
+  display_name: "Google Ads campaign audit"
+  short_description: "Google Ads campaign audit from CSV exports"
+  default_prompt: "Use $google-ads-audit on my exports. Which campaign explains most of the extra cost per conversion?"

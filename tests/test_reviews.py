@@ -1,0 +1,334 @@
+"""Exercise installed skill entry points in an unrelated directory using real exports of synthetic data."""
+
+import csv
+import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "skills"
+GOOGLE = "google-ads-audit"
+META = "meta-ads-audit"
+NEG = "negative-keyword-guard"
+PMA = "pmax-product-audit"
+SCALE = "ads-scaling-advisor"
+FATIGUE = "meta-creative-fatigue"
+
+
+class ReviewTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.out = self.base / "result"
+
+    def execute(self, name, *args, fail=False):
+        cmd = [
+            sys.executable,
+            str(ROOT / name / "scripts" / "review.py"),
+            *args,
+            "--out",
+            self.out,
+        ]
+        result = subprocess.run(
+            cmd,
+            check=False,
+            cwd=self.base,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            env={**os.environ, "PYTHONUTF8": "1"},
+        )
+        if fail:
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertFalse(self.out.exists())
+            return result.stderr
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with (self.out / "review.csv").open(encoding="utf-8-sig") as f:
+            return {row["Entity"]: row for row in csv.DictReader(f)}
+
+    def sample(self, name, extra=()):
+        return self.execute(name, "--demo", *extra)
+
+    def real(self, name, current, previous=None, extra=(), fail=False):
+        path = self.base / "export.csv"
+        path.write_bytes(current if isinstance(current, bytes) else current.encode())
+        compare = []
+        if previous:
+            prev = self.base / "previous.csv"
+            prev.write_text(previous)
+            compare = ["--history" if name == NEG else "--previous", prev]
+        return self.execute(
+            name,
+            path,
+            *compare,
+            "--end",
+            "2026-05-28",
+            "--currency",
+            "USD",
+            *extra,
+            fail=fail,
+        )
+
+    def test_account_bridge_and_total(self):
+        rows = self.sample(GOOGLE)
+        self.assertEqual(len(rows), 4)
+        self.assertAlmostEqual(
+            sum(float(x["CPA contribution"]) for x in rows.values()),
+            2780 / 65 - 2300 / 88,
+            places=5,
+        )
+        self.assertEqual(rows["Brand [101]"]["Decision"], "Budget pressure")
+        self.assertEqual(rows["Mid funnel [104]"]["Decision"], "Rank pressure")
+
+    def test_change_from_exit(self):
+        data = "Campaign,Cost,Impressions,Clicks,Conversions\nA,1000,900,400,10\nB,500,710,210,10\n"
+        result = self.real(
+            GOOGLE, data + "C,50,150,40,2\n", data + "D,100,560,250,100\n"
+        )
+        self.assertEqual(float(result["A"]["CPA contribution"]), 0)
+        self.assertEqual(result["D"]["Events"], "")
+        self.assertEqual(float(result["D"]["Prior events"]), 100)
+        self.assertAlmostEqual(
+            sum(float(x["CPA contribution"]) for x in result.values()),
+            1550 / 22 - 1600 / 120,
+            places=5,
+        )
+
+    def test_recent_conflict_missing_in_history(self):
+        data = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,hat,60,0\n"
+        rows = self.real(NEG, data + "C,A,wool hat,80,6\n", data)
+        self.assertEqual(rows["C / A / hat"]["Decision"], "Coverage gap")
+        self.assertIn("wool hat", rows["C / A / hat"]["Evidence"])
+        self.assertEqual(rows["C / A / hat"]["Phrase events"], "")
+
+    def test_meta_decomposition(self):
+        data = self.sample(META)
+        for row in data.values():
+            self.assertAlmostEqual(
+                sum(
+                    float(row[k + " effect"])
+                    for k in ["CPM", "Link CTR", "Events/click"]
+                ),
+                float(row["CPA"]) - float(row["Prior CPA"]),
+                places=5,
+            )
+        self.assertEqual(data["Spring / Test [204]"]["Decision"], "Weak baseline")
+        self.assertEqual(
+            data["Spring / New customers [201]"]["Decision"], "Events/click pressure"
+        )
+
+    def test_negative_match_types(self):
+        rows = self.sample(NEG)
+        tent = rows["Camping / Tents / tent"]
+        self.assertEqual(float(tent["Exact events"]), 6)
+        self.assertEqual(float(tent["Phrase events"]), 94)
+        self.assertAlmostEqual(float(tent["Phrase value"]), 25684.09)
+        poles = rows["Camping / Tents / used poles"]
+        self.assertEqual(float(poles["Phrase events"]), 0)
+        self.assertEqual(float(poles["Broad events"]), 9)
+        self.assertEqual(
+            rows["Camping / Tents / northwind sale"]["Decision"], "Protect"
+        )
+
+    def test_campaign_scope(self):
+        s = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,tea,5,0\n"
+        r = self.real(
+            NEG,
+            s,
+            s + "C,B,Tea,9,1.3\nC,B,steam,10,6\nC,A,teas,12,4\n",
+            ["--scope", "campaign"],
+        )
+        self.assertEqual(float(r["C / tea"]["Exact events"]), 1.3)
+        self.assertEqual(float(r["C / tea"]["Broad events"]), 1.3)
+
+    def test_partial_history(self):
+        s = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,cake,8,0\n"
+        r = self.real(NEG, s, s.replace(",8,", ",3,"))
+        self.assertEqual(r["C / A / cake"]["Decision"], "Coverage gap")
+
+    def test_no_history_no_zero_claim(self):
+        r = self.real(
+            NEG, "Campaign,Ad group,Search term,Cost,Conversions\nC,A,cake,8,0\n"
+        )
+        self.assertEqual(r["C / A / cake"]["Exact events"], "")
+
+    def test_peer_and_volume_checks(self):
+        rows = list(self.sample(FATIGUE).values())
+        self.assertEqual(sum(r["Decision"] == "Shared decline" for r in rows), 2)
+        self.assertEqual(sum(r["Decision"] == "Test a new hook" for r in rows), 1)
+        self.assertEqual(
+            next(r["Decision"] for r in rows if "Rain cover" in r["Entity"]),
+            "Low volume",
+        )
+
+    def test_gap_not_zero(self):
+        rows = self.sample(PMA)
+        self.assertEqual(rows["Shopping / Water filter [0017]"]["Events"], "")
+        self.assertEqual(
+            rows["Shopping / Field tent [0012]"]["Decision"], "Past seller stalled"
+        )
+        self.assertEqual(
+            rows["Shopping / Solar kit [0014]"]["Decision"], "Collect evidence"
+        )
+        self.assertEqual(
+            rows["Shopping / Travel mug [0013]"]["Decision"], "Costly zero"
+        )
+
+    def test_pool_and_outlier(self):
+        r = self.sample(SCALE)
+        self.assertEqual(sum(float(x["Extra per day"]) for x in r.values()), 35)
+        for item in ["Retargeting", "Bundles", "Discovery"]:
+            self.assertEqual(float(r[item]["Extra per day"]), 0)
+
+    def test_cap_and_lag(self):
+        path = ROOT / SCALE / "assets"
+        for days, expect in [(1, 0), (4, 12.35)]:
+            self.out = self.base / f"scenario{days}"
+            result = self.real(
+                SCALE,
+                (path / "current.csv").read_text(),
+                (path / "previous.csv").read_text(),
+                [
+                    "--verified",
+                    "--as-of",
+                    f"2026-0{5 if days == 1 else 6}-{'29' if days == 1 else '01'}",
+                    "--lag",
+                    "2",
+                    "--roas",
+                    "4",
+                    "--headroom",
+                    "12.359",
+                ],
+            )
+            self.assertAlmostEqual(
+                sum(float(x["Extra per day"]) for x in result.values()), expect
+            )
+
+    def test_stops_at_mixed_currency(self):
+        text = "Campaign,Item ID,Cost,Clicks,Purchases,Currency\nC,1,5,3,1,USD\nC,2,9,7,0,EUR\n"
+        self.assertIn("Mixed currency", self.real(PMA, text, fail=True))
+
+    def test_ambiguous_goal(self):
+        self.assertIn(
+            "--event-column",
+            self.real(
+                PMA,
+                "Campaign,Item ID,Cost,Clicks,Purchases,Conversions\nC,1,5,3,1,7\n",
+                fail=True,
+            ),
+        )
+
+    def test_generic_conversions(self):
+        text = "Campaign,Item ID,Cost,Clicks,Conversions\nC,X,30,8,2\n"
+        self.assertIn("purchase-only", self.real(PMA, text, fail=True))
+
+    def test_currency_in_amount(self):
+        text = "Campaign,Item ID,Cost,Clicks,Purchases\nC,X,EUR 30,8,2\n"
+        self.assertIn("currency", self.real(PMA, text, fail=True))
+
+    def test_mixed_date_grains(self):
+        text = "Campaign,Item ID,Cost,Clicks,Purchases,Reporting starts,Reporting ends\nC,X,30,8,2,2026-05-22,2026-05-28\nC,X,4,2,1,2026-05-24,2026-05-24\n"
+        self.assertIn("Overlapping", self.real(PMA, text, fail=True))
+
+    def test_click_type(self):
+        self.assertIn(
+            "Link clicks",
+            self.real(
+                META,
+                "Campaign,Ad set,Cost,Clicks,Impressions,Purchases\nC,A,30,8,50,2\n",
+                fail=True,
+            ),
+        )
+
+    def test_blank_is_unknown(self):
+        self.assertIn(
+            "Missing events",
+            self.real(
+                PMA,
+                "Campaign,Item ID,Cost,Clicks,Purchases\nC,X,88,150,--\n",
+                fail=True,
+            ),
+        )
+
+    def test_utf16_daily_and_weighted(self):
+        s = "Report generated\nCampaign\tItem ID\tDay\tCost\tClicks\tPurchases\nC\t007\t2026-05-23\t1,250.35\t400\t21\nC\t007\t2026-05-28\t12.65\t14\t0\n"
+        r = self.real(PMA, s.encode("utf-16"))
+        self.assertAlmostEqual(float(r["C / 007"]["CPA"]), 1263 / 21, places=5)
+
+    def test_locale(self):
+        r = self.real(
+            PMA,
+            "Campaign;Item ID;Cost;Clicks;Purchases\nC;Z;1.208,45;103;7\n",
+            extra=["--decimal-comma"],
+        )
+        self.assertAlmostEqual(float(r["C / Z"]["Spend"]), 1208.45)
+
+    def test_row_dedupe(self):
+        data = "Campaign,Item ID,Cost,Clicks,Purchases\n" + "C,1,5,8,1\n" * 2
+        self.assertIn("Repeated", self.real(PMA, data, fail=True))
+
+    def test_mixed_account(self):
+        self.assertIn(
+            "Mixed account",
+            self.real(
+                PMA,
+                "Account ID,Campaign,Item ID,Cost,Clicks,Purchases\nA,C,1,30,8,1\nB,C,2,60,13,2\n",
+                fail=True,
+            ),
+        )
+
+    def test_file_injection(self):
+        data = "Campaign,Item ID,Cost,Clicks,Purchases\n=2+8,<img>,80,14,1\n"
+        row = next(iter(self.real(PMA, data).values()))
+        self.assertTrue(row["Entity"].startswith("'="))
+        page = (self.out / "report.html").read_text()
+        self.assertIn("&lt;img&gt;", page)
+        self.assertNotIn("<img>", page)
+
+    def test_positive_keyword_elsewhere(self):
+        data = "Campaign,Ad group,Search term,Keyword,Cost,Conversions\nC,A,hat,cap,60,0\nC,A,wool hat,[hat],80,0\n"
+        row = self.real(
+            NEG,
+            data,
+            data,
+            [
+                "--verified",
+                "--as-of",
+                "2026-06-03",
+                "--lag",
+                "3",
+                "--protect",
+                "Northwind",
+            ],
+        )
+        self.assertEqual(row["C / A / hat"]["Decision"], "Protect")
+
+    def test_former_winner_delivery_drop(self):
+        header = "Campaign,Item ID,Cost,Clicks,Purchases\n"
+        rows = self.real(
+            PMA,
+            header + "C,1,2,2,0\nC,2,0,0,0\n",
+            header + "C,1,200,200,8\nC,2,250,250,10\n",
+            ["--cpa", "40", "--verified", "--as-of", "2026-06-03", "--lag", "2"],
+        )
+        for row in rows.values():
+            self.assertEqual(row["Decision"], "Delivery drop")
+
+    def test_dates_must_match(self):
+        s = "Campaign,Item ID,Cost,Clicks,Purchases,Day\nC,1,7,81,1,2026-05-28\n"
+        self.assertIn("outside", self.real(PMA, s, s, fail=True))
+
+    @unittest.skipUnless(importlib.util.find_spec("openpyxl"), "Optional Excel writer")
+    def test_workbook(self):
+        from openpyxl import load_workbook
+
+        self.sample(NEG, ["--xlsx"])
+        book = load_workbook(self.out / "review.xlsx")
+        self.assertEqual(book.sheetnames, ["Review", "Coverage"])
+        self.assertEqual(book["Review"]["C2"].value, "Camping / Tents / tent")
+        self.assertEqual(book["Review"]["F2"].value, 175.70)
+        book.close()
