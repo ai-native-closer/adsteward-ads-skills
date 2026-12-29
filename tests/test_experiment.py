@@ -102,6 +102,8 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(len(rows), 7)
         self.assertEqual(rows[0]["Test Google"], "")
         self.review("Unconfirmed", out="empty")
+        self.assertEqual(self.row["Test spend"], "")
+        self.assertIn("0 of 7 completed days", self.report)
         self.review("Keep", self.example)
         self.assertEqual(rows, table(self.plan / "daily.csv"))
         self.assertIn("fresh", self.cli("demo", fail=True))

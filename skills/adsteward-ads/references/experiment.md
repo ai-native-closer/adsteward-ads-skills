@@ -40,6 +40,8 @@ python3 scripts/experiment.py plan meta-week --id opening --control original --v
 
 ## Compare actual delivery
 
+For a Google or Meta test, [refresh daily metrics from a connected account](connected.md) when available. Keep the original plan and verify actual settings against the change history.
+
 Use the prefilled ID, date and currency. Supply one row per day with actual settings and aggregate outcomes for both arms. Use plain decimal numbers in account units with up to two decimal places. Enter zero only when confirmed. Keep unknowns blank. For an unchanged setting, enter what actually ran. Keep order IDs and personal records local.
 
 - For a store, count deduplicated placed orders and sum paid sales less refunds, product and other variable costs **before** ad spend. This contribution may be negative. Enter actual combined Google and Meta spend once in each arm. Count each order in only one arm.

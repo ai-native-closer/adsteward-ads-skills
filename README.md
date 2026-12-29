@@ -12,6 +12,21 @@ npx skills add ai-native-closer/adsteward-ads-skills --skill adsteward-ads
 
 Or download the [complete skill ZIP](https://github.com/ai-native-closer/adsteward-ads-skills/releases/latest/download/adsteward-ads.zip) and [sample reports](https://github.com/ai-native-closer/adsteward-ads-skills/releases/latest/download/sample-reports.zip). Use a client that supports local scripts to run the calculations.
 
+## Review a connected account
+
+> Use my connected Meta account to compare the last two complete weeks after a seven-day conversion lag. What drove purchase CPA? Show the spend you included and flag any lead campaigns.
+
+With [AdSteward connected](https://adsteward.optell.com/?utm_source=github&utm_medium=referral&utm_campaign=ads_skills&utm_content=adsteward-ads), an agent that can pass structured tool results to local Python can prepare the report without a manual CSV export. Two reads cover two weeks. Check included spend, dates, goals and row counts in `weekly.md`. For a saved test, refresh daily outcomes and verify execution against change history. [Connected review guide](skills/adsteward-ads/references/connected.md)
+
+Try the same calculations offline with synthetic responses from the repository root.
+
+```sh
+python3 skills/adsteward-ads/scripts/connected.py weekly google --demo --out reports/google-connected
+python3 skills/adsteward-ads/scripts/connected.py weekly meta --demo --out reports/meta-connected
+```
+
+The Meta example returns $2,741 in spend, including $200 for lead generation. Five ads spent $2,541 on 52 purchases, or $48.87 per purchase. The Google example separates 65 purchases from 75 primary conversions. Both reports show exactly which spend entered the comparison.
+
 ## Which channel earns more after refunds?
 
 > Use adsteward-ads on the portfolio example. I can move up to $20/day between Google and Meta. Which channel earns more after costs? Would the answer change if both platforms claimed an order?

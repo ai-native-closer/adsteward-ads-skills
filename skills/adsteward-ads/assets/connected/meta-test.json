@@ -1,0 +1,303 @@
+[
+  {
+    "tool": "get_meta_ad_performance",
+    "arguments": {
+      "ad_account_id": "9876543210",
+      "since": "2026-06-16",
+      "until": "2026-06-16",
+      "limit": 200
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "9876543210",
+      "period": {
+        "since": "2026-06-16",
+        "until": "2026-06-16"
+      },
+      "currency": "USD",
+      "level": "ad",
+      "total_spend": 232,
+      "total_rows": 2,
+      "rows": [
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "301",
+          "date_start": "2026-06-16",
+          "date_stop": "2026-06-16",
+          "spend": 116,
+          "conversion_type": "omni_purchase",
+          "conversions": 3
+        },
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "309",
+          "date_start": "2026-06-16",
+          "date_stop": "2026-06-16",
+          "spend": 116,
+          "conversion_type": "omni_purchase",
+          "conversions": 4
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_meta_ad_performance",
+    "arguments": {
+      "ad_account_id": "9876543210",
+      "since": "2026-06-17",
+      "until": "2026-06-17",
+      "limit": 200
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "9876543210",
+      "period": {
+        "since": "2026-06-17",
+        "until": "2026-06-17"
+      },
+      "currency": "USD",
+      "level": "ad",
+      "total_spend": 240,
+      "total_rows": 2,
+      "rows": [
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "301",
+          "date_start": "2026-06-17",
+          "date_stop": "2026-06-17",
+          "spend": 120,
+          "conversion_type": "omni_purchase",
+          "conversions": 2
+        },
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "309",
+          "date_start": "2026-06-17",
+          "date_stop": "2026-06-17",
+          "spend": 120,
+          "conversion_type": "omni_purchase",
+          "conversions": 3
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_meta_ad_performance",
+    "arguments": {
+      "ad_account_id": "9876543210",
+      "since": "2026-06-18",
+      "until": "2026-06-18",
+      "limit": 200
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "9876543210",
+      "period": {
+        "since": "2026-06-18",
+        "until": "2026-06-18"
+      },
+      "currency": "USD",
+      "level": "ad",
+      "total_spend": 252,
+      "total_rows": 2,
+      "rows": [
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "301",
+          "date_start": "2026-06-18",
+          "date_stop": "2026-06-18",
+          "spend": 126,
+          "conversion_type": "omni_purchase",
+          "conversions": 4
+        },
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "309",
+          "date_start": "2026-06-18",
+          "date_stop": "2026-06-18",
+          "spend": 126,
+          "conversion_type": "omni_purchase",
+          "conversions": 5
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_meta_ad_performance",
+    "arguments": {
+      "ad_account_id": "9876543210",
+      "since": "2026-06-19",
+      "until": "2026-06-19",
+      "limit": 200
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "9876543210",
+      "period": {
+        "since": "2026-06-19",
+        "until": "2026-06-19"
+      },
+      "currency": "USD",
+      "level": "ad",
+      "total_spend": 236,
+      "total_rows": 2,
+      "rows": [
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "301",
+          "date_start": "2026-06-19",
+          "date_stop": "2026-06-19",
+          "spend": 118,
+          "conversion_type": "omni_purchase",
+          "conversions": 3
+        },
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "309",
+          "date_start": "2026-06-19",
+          "date_stop": "2026-06-19",
+          "spend": 118,
+          "conversion_type": "omni_purchase",
+          "conversions": 4
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_meta_ad_performance",
+    "arguments": {
+      "ad_account_id": "9876543210",
+      "since": "2026-06-20",
+      "until": "2026-06-20",
+      "limit": 200
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "9876543210",
+      "period": {
+        "since": "2026-06-20",
+        "until": "2026-06-20"
+      },
+      "currency": "USD",
+      "level": "ad",
+      "total_spend": 246,
+      "total_rows": 2,
+      "rows": [
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "301",
+          "date_start": "2026-06-20",
+          "date_stop": "2026-06-20",
+          "spend": 123,
+          "conversion_type": "omni_purchase",
+          "conversions": 3
+        },
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "309",
+          "date_start": "2026-06-20",
+          "date_stop": "2026-06-20",
+          "spend": 123,
+          "conversion_type": "omni_purchase",
+          "conversions": 4
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_meta_ad_performance",
+    "arguments": {
+      "ad_account_id": "9876543210",
+      "since": "2026-06-21",
+      "until": "2026-06-21",
+      "limit": 200
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "9876543210",
+      "period": {
+        "since": "2026-06-21",
+        "until": "2026-06-21"
+      },
+      "currency": "USD",
+      "level": "ad",
+      "total_spend": 250,
+      "total_rows": 2,
+      "rows": [
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "301",
+          "date_start": "2026-06-21",
+          "date_stop": "2026-06-21",
+          "spend": 125,
+          "conversion_type": "omni_purchase",
+          "conversions": 4
+        },
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "309",
+          "date_start": "2026-06-21",
+          "date_stop": "2026-06-21",
+          "spend": 125,
+          "conversion_type": "omni_purchase",
+          "conversions": 5
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_meta_ad_performance",
+    "arguments": {
+      "ad_account_id": "9876543210",
+      "since": "2026-06-22",
+      "until": "2026-06-22",
+      "limit": 200
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "9876543210",
+      "period": {
+        "since": "2026-06-22",
+        "until": "2026-06-22"
+      },
+      "currency": "USD",
+      "level": "ad",
+      "total_spend": 224,
+      "total_rows": 2,
+      "rows": [
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "301",
+          "date_start": "2026-06-22",
+          "date_stop": "2026-06-22",
+          "spend": 112,
+          "conversion_type": "omni_purchase",
+          "conversions": 2
+        },
+        {
+          "campaign_id": "100",
+          "adset_id": "200",
+          "ad_id": "309",
+          "date_start": "2026-06-22",
+          "date_stop": "2026-06-22",
+          "spend": 112,
+          "conversion_type": "omni_purchase",
+          "conversions": 3
+        }
+      ]
+    }
+  }
+]

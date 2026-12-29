@@ -4,6 +4,8 @@ Use the buyer's requested data source. For local files, go directly to the [expo
 
 ## Verify access and scope
 
+For a connected weekly review or a saved Google or Meta experiment, use [the connected workflow](connected.md). The client retrieves structured responses and the local script checks scope before running the review.
+
 For AdSteward, start with `get_connection_status`. Confirm the intended account when several match. Check available tools and their actual parameters in the client. Establish currency, timezone, goal, attribution window, dates, maturity and the finest permitted grain. Use only authorized read operations. Keep data within the approved environment.
 
 | Decision | Read path | Required cross-check |

@@ -33,6 +33,8 @@ Daily frequency, lost share and budget settings cannot represent the full window
 
 ## Two whole-window exports
 
+With an authorized AdSteward connection, [read the two weeks directly](connected.md) in the client. Use both returned periods so that ads or campaigns absent from this week remain visible in the comparison.
+
 Follow the [export contract](export.md). Run either walkthrough with no account. These are independent synthetic examples.
 
 ```sh

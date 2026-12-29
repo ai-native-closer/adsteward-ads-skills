@@ -1,0 +1,178 @@
+[
+  {
+    "tool": "get_google_performance_breakdown",
+    "arguments": {
+      "ad_account_id": "1234567890",
+      "since": "2026-05-22",
+      "until": "2026-05-28",
+      "dimension": "campaign",
+      "conversion_basis": "purchase",
+      "compare_previous": false,
+      "include_impression_share": true,
+      "limit": 500
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "1234567890",
+      "period": {
+        "since": "2026-05-22",
+        "until": "2026-05-28"
+      },
+      "currency": "USD",
+      "total_rows": 4,
+      "platform": "google",
+      "dimension": "campaign",
+      "conversion_basis": "purchase",
+      "totals": {
+        "spend": 2780,
+        "impressions": 44000,
+        "clicks": 2190,
+        "conversions": 75,
+        "purchases": 65,
+        "purchase_value": 8400
+      },
+      "rows": [
+        {
+          "campaign_id": "101",
+          "campaign_name": "Brand",
+          "status": "ENABLED",
+          "spend": 480,
+          "impressions": 8000,
+          "clicks": 720,
+          "conversions": 33,
+          "purchases": 32,
+          "purchase_value": 3360,
+          "lost_to_budget_pct": 23,
+          "lost_to_rank_pct": 4
+        },
+        {
+          "campaign_id": "102",
+          "campaign_name": "Generic",
+          "status": "ENABLED",
+          "spend": 1620,
+          "impressions": 24000,
+          "clicks": 900,
+          "conversions": 20,
+          "purchases": 18,
+          "purchase_value": 1890,
+          "lost_to_budget_pct": 5,
+          "lost_to_rank_pct": 27
+        },
+        {
+          "campaign_id": "103",
+          "campaign_name": "Accessories",
+          "status": "ENABLED",
+          "spend": 160,
+          "impressions": 4900,
+          "clicks": 150,
+          "conversions": 3,
+          "purchases": 0,
+          "purchase_value": 0,
+          "lost_to_budget_pct": 4,
+          "lost_to_rank_pct": 9
+        },
+        {
+          "campaign_id": "104",
+          "campaign_name": "Mid funnel",
+          "status": "ENABLED",
+          "spend": 520,
+          "impressions": 7100,
+          "clicks": 420,
+          "conversions": 19,
+          "purchases": 15,
+          "purchase_value": 3150,
+          "lost_to_budget_pct": 4,
+          "lost_to_rank_pct": 31
+        }
+      ]
+    }
+  },
+  {
+    "tool": "get_google_performance_breakdown",
+    "arguments": {
+      "ad_account_id": "1234567890",
+      "since": "2026-05-15",
+      "until": "2026-05-21",
+      "dimension": "campaign",
+      "conversion_basis": "purchase",
+      "compare_previous": false,
+      "include_impression_share": true,
+      "limit": 500
+    },
+    "response": {
+      "result": "ok",
+      "ad_account_id": "1234567890",
+      "period": {
+        "since": "2026-05-15",
+        "until": "2026-05-21"
+      },
+      "currency": "USD",
+      "total_rows": 4,
+      "platform": "google",
+      "dimension": "campaign",
+      "conversion_basis": "purchase",
+      "totals": {
+        "spend": 2300,
+        "impressions": 41700,
+        "clicks": 2120,
+        "conversions": 98,
+        "purchases": 88,
+        "purchase_value": 11125
+      },
+      "rows": [
+        {
+          "campaign_id": "101",
+          "campaign_name": "Brand",
+          "status": "ENABLED",
+          "spend": 500,
+          "impressions": 8300,
+          "clicks": 780,
+          "conversions": 33,
+          "purchases": 32,
+          "purchase_value": 3520,
+          "lost_to_budget_pct": 20,
+          "lost_to_rank_pct": 3
+        },
+        {
+          "campaign_id": "102",
+          "campaign_name": "Generic",
+          "status": "ENABLED",
+          "spend": 1200,
+          "impressions": 23000,
+          "clicks": 860,
+          "conversions": 42,
+          "purchases": 40,
+          "purchase_value": 4200,
+          "lost_to_budget_pct": 6,
+          "lost_to_rank_pct": 12
+        },
+        {
+          "campaign_id": "103",
+          "campaign_name": "Accessories",
+          "status": "ENABLED",
+          "spend": 120,
+          "impressions": 4200,
+          "clicks": 120,
+          "conversions": 4,
+          "purchases": 1,
+          "purchase_value": 105,
+          "lost_to_budget_pct": 8,
+          "lost_to_rank_pct": 18
+        },
+        {
+          "campaign_id": "104",
+          "campaign_name": "Mid funnel",
+          "status": "ENABLED",
+          "spend": 480,
+          "impressions": 6200,
+          "clicks": 360,
+          "conversions": 19,
+          "purchases": 15,
+          "purchase_value": 3300,
+          "lost_to_budget_pct": 4,
+          "lost_to_rank_pct": 31
+        }
+      ]
+    }
+  }
+]

@@ -51,9 +51,16 @@ class Plan:
     cpa: str | None
     roas: str | None
     sample: bool
+    account: str | None = None
+    event: str | None = None
 
     def __post_init__(self):
         code(self.experiment)
+        if (self.account is not None or self.event is not None) and (
+            not re.fullmatch(r"[0-9]{1,30}", self.account or "")
+            or not re.fullmatch(r"[a-z_.]{1,65}", self.event or "")
+        ):
+            raise ValueError("Check the account and event from the connected source.")
         if self.kind not in SETTINGS or not re.fullmatch("[A-Z]{3}", self.currency):
             raise ValueError("Check the experiment type and currency.")
         if (
@@ -162,8 +169,11 @@ class Plan:
         return "\n\n".join(lines) + "\n"
 
     def save(self, folder):
+        data = asdict(self)
+        if self.account is None:
+            del data["account"], data["event"]
         (folder / "plan.json").write_text(
-            json.dumps(asdict(self), indent=2, ensure_ascii=False) + "\n",
+            json.dumps(data, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
         (folder / "plan.md").write_text(self.brief(), encoding="utf-8")
@@ -366,6 +376,16 @@ def from_report(args):
         raise ValueError(
             "Start after the source reporting window and its reporting lag."
         )
+    connection = {}
+    source_path = args.report / "source.json"
+    if kind != "portfolio" and source_path.is_file():
+        connection = json.loads(source_path.read_text(encoding="utf-8"))
+        if (
+            not isinstance(connection, dict)
+            or set(connection) != {"account", "event"}
+            or not all(isinstance(x, str) for x in connection.values())
+        ):
+            raise ValueError("Check the connected report source.json.")
     return Plan(
         args.id,
         kind,
@@ -382,4 +402,5 @@ def from_report(args):
         limits.cpa,
         limits.roas,
         sample,
+        **connection,
     )

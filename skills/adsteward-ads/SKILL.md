@@ -1,6 +1,6 @@
 ---
 name: adsteward-ads
-description: Plan, audit and improve Google Ads and Meta Ads as one paid media workflow. Use for post-refund profit, order deduplication, cross-channel budgets, weekly reviews, tracking or attribution problems, launches, Search and PMax, creative fatigue, lead quality, CPA or ROAS changes, experiment tracking, rollback decisions and client reporting. Choose this for open-ended questions or multiple tasks. Use an installed specialist for a single narrow check.
+description: Plan, audit and improve Google Ads and Meta Ads as one paid media workflow. Use for connected AdSteward account reviews, local exports, post-refund profit, order deduplication, cross-channel budgets, weekly reviews, tracking or attribution problems, launches, Search and PMax, creative fatigue, lead quality, CPA or ROAS changes, experiment tracking, rollback decisions and client reporting. Choose this for open-ended questions or multiple tasks. Use an installed specialist for a single narrow check.
 ---
 
 # AdSteward paid media
@@ -13,6 +13,7 @@ Read the relevant guide, then follow the evidence to the next question. The guid
 
 | Buyer asks | Start here | Follow the evidence |
 |---|---|---|
+| “Use my connected account for a weekly update or follow up on a test.” | [Connected reviews](references/connected.md) | Have the authorized client read both weeks or test arms. Validate account, coverage and event type before calculating CPA. |
 | “Did last week's change run? Did it help? Should we reverse it?” | [Experiment follow-up](references/experiment.md) | Read the saved plan, check actual settings and spend, then compare concurrent groups after outcomes settle. |
 | “Which channel makes money after returns? Move budget from Google to Meta or add funds?” | [Store contribution and budget](references/portfolio.md) | Count orders once, subtract costs and spend, stress shared credit and model a small transfer or increase. Keep order keys local. |
 | “CPA jumped this week. Is that unusual? I have one daily export.” | [Weekly history](references/weekly.md) | Compare the last complete week with up to eight earlier weeks. Check target misses by campaign or ad set, including when the blended account meets target. |
@@ -25,7 +26,7 @@ Read the relevant guide, then follow the evidence to the next question. The guid
 | “We have clicks or form fills but few real customers.” | [Lead quality](references/leads.md) | Follow a mature cohort to qualified leads and sales. Derive affordable CPL and plan feedback to the platform. |
 | “Can we increase budgets? Are we on pace?” | [Budgets](references/budget.md) | Separate month-end pacing, margin, delivery limits and capped purchase scenarios. |
 | “Compare channels or write the client update.” | [Weekly review](references/weekly.md) | Reconcile definitions, avoid double counting, report an action with evidence and a recheck date. |
-| “Use my connected account.” | [Live reads](references/live.md) | Verify scope and coverage, then apply the same guides. |
+| “Check a specific issue in my connected account.” | [Live reads](references/live.md) | Verify scope and coverage, then apply the same guides. |
 
 ## Operating rules
 
@@ -42,6 +43,8 @@ A tracking discrepancy outranks an efficiency change. Availability and delivery 
 Lead with the decision and the strongest measured reason. Show the change in business units, what else could explain it and how to disprove it. Give a next check, what to hold, and a measurable criterion for continuing or reversing any test. Link the local outputs. Avoid a list of disconnected audit sections.
 
 ## Try a synthetic case
+
+Run `python3 scripts/connected.py weekly meta --demo --out meta-connected`. Identify the campaign excluded from both weeks and explain why the spend in the purchase review differs from the returned total.
 
 Run `python3 scripts/portfolio.py --demo --out channel-review`. Start with `portfolio.md`. Explain which platform reports higher ROAS, which has higher contribution after ads and why only part of the transfer limit qualifies.
 

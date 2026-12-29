@@ -267,7 +267,8 @@ def metrics(plan, name, totals):
 
 def readout(plan, daily, as_of, verified, out):
     records, daily_spend = daily_log(plan, daily, as_of)
-    spend = sum(daily_spend.values(), ZERO)
+    due = max(0, min(plan.days, (as_of - day(plan.start)).days))
+    spend = sum(daily_spend.values(), ZERO) if daily_spend or not due else None
     state, reason, result = evaluate(plan, records, daily_spend, as_of, verified)
     applied = sum(row[0] == "Applied" for row in records.values())
     lines = [
@@ -281,6 +282,10 @@ def readout(plan, daily, as_of, verified, out):
         plan.guardrails(),
     ]
     gain = None
+    if len(daily_spend) < due:
+        lines.append(
+            f"Test spend available for {len(daily_spend)} of {due} completed days. Check missing spend before assessing the limit."
+        )
     if result:
         control, test, gain = result
         lines.extend(
