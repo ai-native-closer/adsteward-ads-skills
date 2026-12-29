@@ -1012,6 +1012,23 @@ def save(args, rows, summary):
         raise
 
 
+def print_query_summary(rows, args):
+    """Only fixed labels, row numbers and metrics cross into the agent session."""
+    print(f"Scope: {args.scope} | candidates: {len(rows)} | showing up to 5")
+    for row in rows[:5]:
+        events = " / ".join(
+            count(row.extra[k + " events"]) for k in ("Exact", "Phrase", "Broad")
+        )
+        print(
+            f"Current row {row.item.rows[0]} ({len(row.item.rows)} input rows) | "
+            f"{row.decision} | {args.days}d cost {amount(row.item.spend)}, "
+            f"events {count(row.item.conversions)} | {args.history_days}d "
+            f"exact / phrase / broad events {events} | "
+            f"phrase value {amount(row.extra['Phrase value'])}"
+        )
+    print("Local details: report.html and review.csv")
+
+
 def run(kind, title, level, required, demo, analyze):
     p = argparse.ArgumentParser(description=title)
     p.add_argument("current", type=Path, nargs="?")
@@ -1054,6 +1071,11 @@ def run(kind, title, level, required, demo, analyze):
     )
     p.set_defaults(scope="group")
     if negative:
+        p.add_argument(
+            "--agent-summary",
+            action="store_true",
+            help="Keep search terms and other free text out of console output.",
+        )
         p.add_argument("--scope", choices=["group", "campaign"], default="group")
         p.add_argument("--history-days", type=int, default=90)
         p.add_argument(
@@ -1201,8 +1223,15 @@ def run(kind, title, level, required, demo, analyze):
         save(args, rows, summary)
         print(title, "|", args.currency, "|", args.context)
         print(" | ".join(f"{k} {v}" for k, v in summary.items()))
+        if negative and args.agent_summary:
+            print_query_summary(rows, args)
+            return
         for row in rows[:5]:
             print(f"{row.decision}: {row.item.name} — {row.evidence}")
         print("Saved", args.out)
     except (ValueError, OSError, csv.Error, OverflowError) as exc:
+        if negative and args.agent_summary:
+            p.error(
+                "Review failed. Check file paths, output folder, headers, dates and number formats locally."
+            )
         p.error(str(exc))

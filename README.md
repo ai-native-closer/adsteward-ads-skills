@@ -51,8 +51,10 @@ For example, with a 30-day search terms export and a 90-day history ending on th
 python3 skills/negative-keyword-guard/scripts/review.py recent.csv \
   --history history.csv --days 30 --history-days 90 --end 2026-05-28 \
   --as-of 2026-06-05 --lag 7 --scope group --currency USD \
-  --protect Northwind --min-spend 45 --out reports/search-review
+  --protect Northwind --min-spend 45 --agent-summary --out reports/search-review
 ```
+
+For search term reviews, `--agent-summary` keeps query text and campaign names out of the console. The agent sees row numbers, calculated decisions and metrics for up to five candidates. Open the local HTML report to inspect all matching searches.
 
 The first pass is provisional. Add `--verified` after checking outcome tracking, scope and attribution. Match counts are historical exposure. Search term reporting can omit queries. Reconcile the input totals, confirm current inventory and review the suggested next check before making decisions.
 

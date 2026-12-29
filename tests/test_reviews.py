@@ -42,6 +42,7 @@ class ReviewTests(unittest.TestCase):
             timeout=20,
             env={**os.environ, "PYTHONUTF8": "1"},
         )
+        self.console = result.stdout + result.stderr
         if fail:
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
             self.assertFalse(self.out.exists())
@@ -152,6 +153,28 @@ class ReviewTests(unittest.TestCase):
         page = (self.out / "report.html").read_text()
         self.assertIn("&lt;em&gt; hat", page)
         self.assertNotIn("<em> hat", page)
+
+    def test_agent_summary_keeps_raw_searches_in_local_files(self):
+        data = "Campaign,Ad group,Search term,Cost,Conversions\nPrivateCampaign,A,untrusted-query,60,0\n"
+        self.real(
+            NEG,
+            data,
+            data + "PrivateCampaign,A,long untrusted-query,80,6\n",
+            ["--agent-summary"],
+        )
+        self.assertIn("Current row 2", self.console)
+        self.assertIn("0 / 6 / 6", self.console)
+        self.assertNotIn("untrusted-query", self.console)
+        self.assertNotIn("PrivateCampaign", self.console)
+        self.assertIn("long untrusted-query", (self.out / "report.html").read_text())
+
+    def test_agent_summary_hides_invalid_cells_on_error(self):
+        data = (
+            "Campaign,Ad group,Search term,Cost,Conversions\nC,A,hat,unknown-text,0\n"
+        )
+        self.real(NEG, data, extra=["--agent-summary"], fail=True)
+        self.assertIn("Review failed", self.console)
+        self.assertNotIn("unknown-text", self.console)
 
     def test_campaign_scope(self):
         s = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,tea,5,0\n"
