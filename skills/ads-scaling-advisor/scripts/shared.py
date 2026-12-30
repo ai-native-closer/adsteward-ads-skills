@@ -6,6 +6,7 @@ import argparse
 import csv
 import html
 import io
+import json
 import math
 import os
 import re
@@ -353,6 +354,10 @@ def daily_date(row):
 
 def read(path, args, level, required, baseline=False):
     labels, reader = load_rows(path)
+    if level != "term" and not set(labels).isdisjoint(ALIASES["term"]):
+        raise ValueError(
+            "Use a report without search terms. For exclusions, share only the local summary."
+        )
     columns_used = columns(labels, args, required)
     for key in (
         "account",
@@ -1010,7 +1015,7 @@ def safe(value):
     return value
 
 
-def save(args, rows, summary):
+def save(args, rows, summary, *, agent_summary=None):
     out = args.out
     if out.exists():
         raise ValueError("Choose a new --out folder to keep earlier reviews intact.")
@@ -1020,6 +1025,11 @@ def save(args, rows, summary):
         (tmp / "report.html").write_text(
             render_html(args, rows, summary), encoding="utf-8"
         )
+        if agent_summary is not None:
+            (tmp / "agent-summary.json").write_text(
+                json.dumps(agent_summary, allow_nan=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         records = [r.record() for r in rows]
         headers = list(dict.fromkeys(k for row in records for k in row)) or [
             "Decision",
@@ -1033,6 +1043,7 @@ def save(args, rows, summary):
                 from openpyxl import Workbook
                 from openpyxl.styles import Alignment, Font, PatternFill
                 from openpyxl.utils import get_column_letter
+                from openpyxl.utils.exceptions import IllegalCharacterError
             except ImportError as exc:
                 raise ValueError(
                     "--xlsx needs openpyxl. Omit this flag for HTML and CSV."
@@ -1040,20 +1051,25 @@ def save(args, rows, summary):
             book = Workbook()
             sheet = book.active
             sheet.title = "Review"
-            for line in cells:
-                sheet.append(line)
+            coverage = book.create_sheet("Coverage")
+            try:
+                for line in cells:
+                    sheet.append(line)
+                coverage.append(["Review", args.title])
+                for k, v in summary.items():
+                    coverage.append([k, safe(v)])
+                for line in args.notes:
+                    coverage.append(["Note", safe(line)])
+            except IllegalCharacterError:
+                raise ValueError(
+                    "Remove control characters from spreadsheet cells."
+                ) from None
             sheet.freeze_panes = "D2"
             sheet.auto_filter.ref = sheet.dimensions
             for i, header in enumerate(headers, 1):
                 sheet.column_dimensions[get_column_letter(i)].width = (
                     [12, 24, 38, 64, 58][i - 1] if i <= 5 else max(16, len(header) + 4)
                 )
-            coverage = book.create_sheet("Coverage")
-            coverage.append(["Review", args.title])
-            for k, v in summary.items():
-                coverage.append([k, safe(v)])
-            for line in args.notes:
-                coverage.append(["Note", safe(line)])
             coverage.column_dimensions["A"].width = 24
             coverage.column_dimensions["B"].width = 98
             for ws in book:
@@ -1068,23 +1084,6 @@ def save(args, rows, summary):
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
         raise
-
-
-def print_query_summary(rows, args):
-    """Only fixed labels, row numbers and metrics cross into the agent session."""
-    print(f"Scope: {args.scope} | candidates: {len(rows)} | showing up to 5")
-    for row in rows[:5]:
-        events = " / ".join(
-            count(row.extra[k + " events"]) for k in ("Exact", "Phrase", "Broad")
-        )
-        print(
-            f"Current row {row.item.rows[0]} ({len(row.item.rows)} input rows) | "
-            f"{row.decision} | {args.days}d cost {amount(row.item.spend)}, "
-            f"events {count(row.item.conversions)} | {args.history_days}d "
-            f"exact / phrase / broad events {events} | "
-            f"phrase value {amount(row.extra['Phrase value'])}"
-        )
-    print("Local details: report.html and review.csv")
 
 
 def load_review(kind, title, level, required, demo, argv=None):
@@ -1139,7 +1138,7 @@ def load_review(kind, title, level, required, demo, argv=None):
         p.add_argument(
             "--agent-summary",
             action="store_true",
-            help="Keep search terms and other free text out of console output.",
+            help="Compatibility option. Search reviews always use a summary.",
         )
         p.add_argument("--scope", choices=["group", "campaign"], default="group")
         p.add_argument("--history-days", type=int, default=90)
@@ -1298,14 +1297,14 @@ def load_review(kind, title, level, required, demo, argv=None):
         )
         return args, current, before
     except (ValueError, OSError, csv.Error, OverflowError) as exc:
-        if negative and args.agent_summary:
+        if negative:
             p.error(
                 "Review failed. Check file paths, output folder, headers, dates and number formats locally."
             )
         p.error(str(exc))
 
 
-def write_review(args, current, before, analyze):
+def prepare_review(args, current, before, analyze):
     rows, custom = analyze(current, before, args)
     rows.sort(key=lambda f: (f.priority, -f.item.spend, f.item.name))
     spend, events, cpa = overview(current.values())
@@ -1315,6 +1314,11 @@ def write_review(args, current, before, analyze):
         "Blended CPA": amount(cpa),
         **custom,
     }
+    return rows, summary
+
+
+def write_review(args, current, before, analyze):
+    rows, summary = prepare_review(args, current, before, analyze)
     save(args, rows, summary)
     return rows, summary
 
@@ -1325,16 +1329,8 @@ def run(kind, title, level, required, demo, analyze):
         rows, summary = write_review(args, current, before, analyze)
         print(title, "|", args.currency, "|", args.context)
         print(" | ".join(f"{k} {v}" for k, v in summary.items()))
-        if level == "term" and args.agent_summary:
-            print_query_summary(rows, args)
-            return
         for row in rows[:5]:
             print(f"{row.decision}: {row.item.name} — {row.evidence}")
         print("Saved", args.out)
     except (ValueError, OSError, csv.Error, OverflowError) as exc:
-        message = str(exc)
-        if level == "term" and args.agent_summary:
-            message = (
-                "Review failed. Check the local output directory and file permissions."
-            )
-        argparse.ArgumentParser(description=title).error(message)
+        argparse.ArgumentParser(description=title).error(str(exc))

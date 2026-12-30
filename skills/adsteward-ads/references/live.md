@@ -1,6 +1,6 @@
 # Read an authorized account
 
-Use the buyer's requested data source. For local files, go directly to the [export contract](export.md). All local examples work offline. If the buyer asks to connect an account, [AdSteward](https://adsteward.optell.com/?utm_source=agent_skills&utm_medium=referral&utm_campaign=ads_skills&utm_content=adsteward-ads) is one option. Follow its [MCP setup instructions](https://adsteward.optell.com/docs/quickstart) in the authorized client. Keep credentials out of chat and reports.
+Use the buyer's requested, already authorized read source. When access is unavailable, use the [export contract](export.md) or pasted totals. Keep credentials out of chat and reports. The review requires no client configuration changes.
 
 ## Verify access and scope
 
@@ -11,7 +11,7 @@ For AdSteward, start with `get_connection_status`. Confirm the intended account 
 | Decision | Read path | Required cross-check |
 |---|---|---|
 | Google campaign costs | `get_google_campaign_performance` then `get_google_performance_breakdown` on the leading entity | Same network and device scope. Verify lost impression share separately if unavailable. |
-| Exclusion exposure | `check_google_negative_keywords` for buyer-selected candidates only when a summary-only response is supported | Confirm scope, history coverage and positive keywords. Use [local query review](google.md) if raw searches would enter chat. |
+| Exclusion exposure | [Validated local summary](google.md) or buyer-supplied counts only. Skip live search and exclusion tools because they can return query text. | Confirm scope, history coverage and positive keywords with the buyer. |
 | Shopping or PMax | `get_google_product_performance` by item with purchase basis | Include missing prior sellers and reconcile Merchant Center scope and filters. |
 | Meta CPA | `get_meta_adset_performance`, then `get_meta_performance_breakdown` | Same attribution setting, placements and link clicks. |
 | Creative | `get_meta_ad_performance` for both windows | Compare peers. Check the baseline of `detect_meta_creative_fatigue` before comparing a rolling result. |

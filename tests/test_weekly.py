@@ -484,6 +484,22 @@ class WeeklyTests(unittest.TestCase):
                     if args:
                         self.assertIn("6 / 94 / 94", result.stdout)
                         self.assertNotIn("tent", result.stdout + result.stderr)
+                        checked = subprocess.run(
+                            [
+                                sys.executable,
+                                script.with_name("read_summary.py"),
+                                self.root / folder / "agent-summary.json",
+                            ],
+                            cwd=self.root,
+                            capture_output=True,
+                            text=True,
+                            check=True,
+                            timeout=10,
+                        )
+                        self.assertIn("6 / 94 / 94", checked.stdout)
+                        self.assertIn("0.00 / 0.00 / 800.00", checked.stdout)
+                        self.assertIn("conversions", checked.stdout)
+                        self.assertIn(checked.stdout, result.stdout)
                 for file in ("report.html", "review.csv"):
                     self.assertEqual(
                         (self.root / name / file).read_bytes(),

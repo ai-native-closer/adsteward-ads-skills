@@ -13,7 +13,7 @@ Use adjacent equal windows ending on the last mature account-local day. Reconcil
 | One daily export for 14–63 days | Compare this week with last week and put the movement in context. With at least six suitable prior weeks, check the observed CPA range and median. |
 | Two Google campaign exports | Explain blended CPA change. Screen an incremental purchase budget when the required economics are present. |
 | Two Meta ad exports with link clicks | Derive ad sets from the same rows, then test whether an individual creative stands out. |
-| Only Meta ad sets, product rows or search terms | Use the corresponding [Meta](meta.md) or [Google](google.md) check. Keep the answer at the supplied level. |
+| Only Meta ad sets, product rows or an exclusion summary | Use the corresponding [Meta](meta.md) or [Google](google.md) check. Keep the answer at the supplied level. |
 | One period | Describe current concentration, economics and obvious coverage gaps. Request a comparable baseline for change claims. |
 
 ## One daily export

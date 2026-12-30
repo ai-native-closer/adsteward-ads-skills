@@ -34,6 +34,10 @@ for skill in sorted((root / "skills").iterdir()):
 
 # Skills clients may install a single folder. Bundle code and synthetic inputs
 # directly, without nested SKILL.md files that would register duplicate triggers.
+sync(
+    root / "skills/negative-keyword-guard/scripts/read_summary.py",
+    suite / "scripts/read_summary.py",
+)
 for slug, module in modules.items():
     skill = root / "skills" / slug
     sync(skill / "scripts/review.py", suite / "scripts" / f"{module}.py")

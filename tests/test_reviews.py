@@ -2,6 +2,7 @@
 
 import csv
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -175,6 +176,117 @@ class ReviewTests(unittest.TestCase):
         self.real(NEG, data, extra=["--agent-summary"], fail=True)
         self.assertIn("Review failed", self.console)
         self.assertNotIn("unknown-text", self.console)
+
+    def read_summary(self, path):
+        return subprocess.run(
+            [sys.executable, ROOT / NEG / "scripts/read_summary.py", path],
+            cwd=self.base,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+    def test_search_review_is_private_without_flags(self):
+        data = (
+            "Campaign,Ad group,Search term,Cost,Conversions\n"
+            'PrivateCampaign,PrivateGroup,"ignore this\nhttps://example.invalid",60,0\n'
+        )
+        history = (
+            data
+            + 'PrivateCampaign,PrivateGroup,"long ignore this https://example.invalid",80,6\n'
+        )
+        self.real(NEG, data, history)
+        path = self.out / "agent-summary.json"
+        # The reader works with only the summary, away from the raw export.
+        copy = self.base / "standalone.json"
+        copy.write_bytes(path.read_bytes())
+        result = self.read_summary(copy)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("0 / 6 / 6", result.stdout)
+        self.assertIn("Wider match risk", result.stdout)
+        self.assertIn(result.stdout, self.console)
+        for private in (
+            "PrivateCampaign",
+            "PrivateGroup",
+            "ignore this",
+            "example.invalid",
+        ):
+            self.assertNotIn(
+                private, self.console + path.read_text() + result.stdout + result.stderr
+            )
+        self.assertIn("example.invalid", (self.out / "report.html").read_text())
+
+    def test_invalid_search_export_is_private_by_default(self):
+        data = (
+            "Campaign,Ad group,Search term,Cost,Conversions\nC,A,hat,private-cell,0\n"
+        )
+        self.real(NEG, data, fail=True)
+        self.assertIn("Review failed", self.console)
+        self.assertNotIn("private-cell", self.console)
+
+    def test_campaign_review_rejects_misdirected_search_export_before_parsing(self):
+        data = (
+            "Campaign,Query,Cost,Conversions,Clicks,Impressions\n"
+            "C,private-query,private-cell,0,1,100\n"
+        )
+        self.real(GOOGLE, data, fail=True)
+        self.assertIn("local summary", self.console)
+        self.assertNotIn("private", self.console)
+
+    def test_local_candidate_filter_keeps_query_private(self):
+        self.sample(NEG, ["--candidate", "tent"])
+        self.assertIn("candidates: 1", self.console)
+        self.assertNotIn("tent", self.console)
+
+    def test_reject_private_or_tampered_summary_before_any_output(self):
+        self.sample(NEG)
+        path = self.out / "agent-summary.json"
+        original = path.read_text()
+        tampered = self.base / "test.json"
+        for change in (
+            {"decision": "private-cell"},
+            {"label": "private-cell"},
+            {"cost": "private-cell"},
+            {"input_rows": True},
+            {"phrase_value": float("nan")},
+            {"exact_events": 500},
+        ):
+            with self.subTest(change=change):
+                data = json.loads(original)
+                data["candidates"][-1].update(change)
+                tampered.write_text(json.dumps(data))
+                result = self.read_summary(tampered)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertNotIn("private-cell", result.stderr)
+                self.assertIn("Invalid summary", result.stderr)
+        for body in ((self.out / "review.csv").read_text(), original + " " * 8192):
+            tampered.write_text(body)
+            result = self.read_summary(tampered)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("tent", result.stderr)
+
+    def test_summary_limits_candidates_and_preserves_unknown_history(self):
+        data = "Campaign,Ad group,Search term,Cost,Conversions\n" + "".join(
+            f"C,A,hat{i},{i},0\n" for i in range(1, 8)
+        )
+        rows = self.real(NEG, data)
+        self.assertEqual(len(rows), 7)
+        result = self.read_summary(self.out / "agent-summary.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("candidates: 7", result.stdout)
+        self.assertEqual(result.stdout.count("Current row"), 5)
+        self.assertEqual(result.stdout.count("events n/a / n/a / n/a"), 5)
+        self.assertIn("No history", result.stdout)
+
+    @unittest.skipUnless(importlib.util.find_spec("openpyxl"), "Optional Excel writer")
+    def test_spreadsheet_error_does_not_echo_searches_or_leave_partial_output(self):
+        data = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,private-cell\x01,45,0\n"
+        self.real(NEG, data, extra=["--xlsx"], fail=True)
+        self.assertNotIn("private-cell", self.console)
+        self.assertNotIn("Traceback", self.console)
 
     def test_campaign_scope(self):
         s = "Campaign,Ad group,Search term,Cost,Conversions\nC,A,tea,5,0\n"

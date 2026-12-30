@@ -17,7 +17,7 @@ A $600 test at $30 per order buys about 20 expected orders at target. Across fou
 
 | Evidence | First design | Evidence that would change the choice |
 |---|---|---|
-| Specific high-intent searches, viable CPC, matching product page | Google Search. Separate brand and acquisition reporting. Group by buyer intent and landing page. | High informational share or CPC above affordable range. Review actual queries and page conversion. |
+| Specific high-intent searches, viable CPC, matching product page | Google Search. Separate brand and acquisition reporting. Group by buyer intent and landing page. | High informational share or CPC above affordable range. Compare buyer-supplied intent totals and page conversion. |
 | Clean catalog, available variants and reliable purchase values | Shopping or Performance Max. Group only where margin, stock or geography changes the decision. | Feed disapprovals, bad item IDs, mismatched value or limited stock. Resolve those first. |
 | Product needs demonstration, viable audience and usable creative | Meta sales or leads objective matched to the measurable outcome. Start with a control and one challenger. | Weak post-click intent, unqualified leads or a broken purchase signal. Trace the funnel. |
 

@@ -146,16 +146,28 @@ Open `reports/first-look/report.html` and filter `review.csv` by decision.
 
 Use the CSV headers in the skill’s `assets/` folder as a starting point. Select the same account, purchase goal, currency and attribution window. Keep converters and exact item IDs. The [export guide](tools/export.md) covers aliases, locale, blanks and delayed outcomes. Check each skill’s SKILL.md for extra inputs.
 
-For example, with a 30-day search terms export and a 90-day history ending on the same date, substitute your file paths, dates, spend floor and protected phrases.
+### Local exclusion review
+
+Run this comparison on your own computer. The search phrases, campaign names and individual matches belong in your private report. For an AI review, share just the generated `agent-summary.json` or paste the numbered summary from your terminal.
+
+Export 30 recent days and 90 days of history through the same date, including converting searches and zero-conversion rows. Include Campaign, Ad group, Search term, Cost, Conversions and, when available, Conv. value, Keyword and Added/Excluded. Use your actual dates, currency, lag, spend floor and protected phrases. Run from the repository root as shown, or use `scripts/review.py` in the standalone folder and `scripts/search_terms.py` in the full installation.
 
 ```sh
 python3 skills/negative-keyword-guard/scripts/review.py recent.csv \
   --history history.csv --days 30 --history-days 90 --end 2026-05-28 \
   --as-of 2026-06-05 --lag 7 --scope group --currency USD \
-  --protect Northwind --min-spend 45 --agent-summary --out reports/search-review
+  --protect Northwind --min-spend 45 --out reports/search-review
 ```
 
-For search term reviews, `--agent-summary` keeps query text and campaign names out of the console. The agent sees row numbers, calculated decisions and metrics for up to five candidates. Open the local HTML report to inspect all matching searches.
+Use `--scope campaign` for a campaign-wide decision and include all its ad groups. To examine one candidate, supply `--candidate` locally as a literal argument. Otherwise the screen selects paid searches at or above the spend floor with zero conversions. `--agent-summary` is still accepted. Console output is now limited by default.
+
+The summary shows up to five candidates, the total count, scope, period, measurement status and match exposure. The agent's reader validates the file before showing any row. To preview the same result locally, run
+
+```sh
+python3 skills/negative-keyword-guard/scripts/read_summary.py reports/search-review/agent-summary.json
+```
+
+Open `report.html` and `review.csv` privately to inspect every candidate. The row numbers refer to the original export, including its header. Keep these files and any workbook out of chat.
 
 The first pass is provisional. Add `--verified` after checking outcome tracking, scope and attribution. Match counts are historical exposure. Search term reporting can omit queries. Reconcile the input totals, confirm current inventory and review the suggested next check before making decisions.
 
@@ -163,7 +175,7 @@ The first pass is provisional. Add `--verified` after checking outcome tracking,
 
 The included Python scripts only read local files and write local reports. They have no analytics or network calls. If you run them in a hosted AI client, your client's file-handling rules apply.
 
-For a recurring question, [connect AdSteward](https://adsteward.optell.com/?utm_source=github&utm_medium=referral&utm_campaign=ads_skills&utm_content=readme) to an authorized ad account. Follow the [MCP setup guide](https://adsteward.optell.com/docs/quickstart). Each skill names the corresponding read tools. Ask for a coverage check before accepting a live finding. Live tool limits and pricing are [listed separately](https://adsteward.optell.com/pricing).
+For recurring campaign reviews, the account owner can [connect AdSteward](https://adsteward.optell.com/?utm_source=github&utm_medium=referral&utm_campaign=ads_skills&utm_content=readme) using the [MCP setup guide](https://adsteward.optell.com/docs/quickstart). Skills use existing, authorized reads. Ask for a coverage check before accepting a live finding. Live exclusion tools can return individual searches, so AI reviews of exclusions use the local summary above. Live tool limits and pricing are [listed separately](https://adsteward.optell.com/pricing).
 
 ## Reproduce the checks
 

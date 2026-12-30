@@ -1,6 +1,19 @@
+"""Buyer's local comparison. Keep raw exports and detailed matches on this machine."""
+
+import argparse
+import csv
 from collections import defaultdict
 
-from shared import Finding, amount, clean, common_hold, run
+from read_summary import render
+from shared import (
+    Finding,
+    amount,
+    clean,
+    common_hold,
+    load_review,
+    prepare_review,
+    save,
+)
 
 
 def tokens(term):
@@ -56,9 +69,7 @@ def analyze(now, old, args):
     selected = {clean(v) for v in args.candidate}
     absent = selected - {k[-1] for k in now}
     if absent:
-        raise ValueError(
-            "Candidate missing from current searches: " + ", ".join(sorted(absent))
-        )
+        raise ValueError("Candidate missing from current searches.")
     index = index_terms(old)
     recent = index_terms(now)
     findings = []
@@ -180,12 +191,64 @@ def analyze(now, old, args):
     return findings, {"Queries checked": len(findings)}
 
 
-if __name__ == "__main__":
-    run(
+def query_summary(rows, args):
+    """Select only row references, fixed labels and metrics for the agent."""
+    header = next(iter(args.scopes["events header"]))
+    outcome = "custom"
+    if header in ("purchases", "website purchases", "购买次数", "网站购物次数"):
+        outcome = "purchases"
+    elif header in ("conversions", "转化次数"):
+        outcome = "conversions"
+    return {
+        "demo": args.demo,
+        "outcome": outcome,
+        "scope": args.scope,
+        "currency": args.currency,
+        "end": args.end.isoformat(),
+        "days": args.days,
+        "history_days": args.history_days if args.comparison else None,
+        "mature": args.mature,
+        "total_candidates": len(rows),
+        "candidates": [
+            {
+                "row": row.item.rows[0],
+                "input_rows": len(row.item.rows),
+                "decision": row.decision,
+                "cost": row.item.spend,
+                "events": row.item.conversions,
+                "exact_events": row.extra["Exact events"],
+                "phrase_events": row.extra["Phrase events"],
+                "broad_events": row.extra["Broad events"],
+                "exact_value": row.extra["Exact value"],
+                "phrase_value": row.extra["Phrase value"],
+                "broad_value": row.extra["Broad value"],
+            }
+            for row in rows[:5]
+        ],
+    }
+
+
+def main():
+    args, current, before = load_review(
         "negative-keyword-guard",
         "Google Ads negative keyword guard",
         "term",
         [],
         {"days": 30, "protect": ["Northwind"], "min_spend": 45},
-        analyze,
     )
+    try:
+        rows, totals = prepare_review(args, current, before, analyze)
+        summary = query_summary(rows, args)
+        preview = render(summary)
+        save(args, rows, totals, agent_summary=summary)
+    except (ValueError, OSError, csv.Error, OverflowError):
+        argparse.ArgumentParser(description=__doc__).error(
+            "Review failed. Check candidate selection, output permissions and spreadsheet options locally."
+        )
+    print(" | ".join(f"{key} {value}" for key, value in totals.items()))
+    print(preview)
+    print("Local details: report.html and review.csv")
+
+
+if __name__ == "__main__":
+    main()
