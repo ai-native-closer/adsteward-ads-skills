@@ -1,5 +1,9 @@
 # Weekly review and client update
 
+Start with **What to check first** in `weekly.md`. If tracking, lag or the roster needs verification, resolve that before ranking spend. Otherwise the first three checks prioritize positive gaps to the buyer's CPA ceiling, then campaign contribution where available and spend. Without a target, use adverse contributions or diagnostic flags. Each Meta ad set enters once. Check the individual ads in the evidence below it.
+
+For example, Generic spent $1,620 on 18 purchases against a $40 ceiling, a $900 gap. Across the full Google example, $2,780 on 65 purchases leaves a $180 gap after other campaigns offset part of the excess. Compare the two figures before quoting a total. Generic's own CPA rose $60. At its previous purchase rate the new click price adds $8.70. The change in purchases per click adds $51.30. Its contribution to the blended account change is a separate $15.31.
+
 ## Choose the strongest available input
 
 Use adjacent equal windows ending on the last mature account-local day. Reconcile totals against each platform first. Confirm outages, promotions, inventory, major edits and changes to conversion goals. Start with [measurement](measurement.md) for unexplained discrepancies.
@@ -41,6 +45,8 @@ Follow the [export contract](export.md). Run either walkthrough with no account.
 python3 scripts/weekly.py google --demo --out google-week
 python3 scripts/weekly.py meta --demo --out meta-week
 ```
+
+Try the Google demo again with `--lag 14 --as-of 2026-06-05` in a fresh output folder. The May 28 window first clears on June 12. Use `--lag 14 --as-of 2026-06-12` to see the budget check after the full delay.
 
 For local exports, substitute the buyer's dates and limits. Here the last complete reporting day is May 28. The export on June 5 leaves seven complete days for late conversions. Add `--verified` only after reconciling event definitions, attribution and tracking.
 

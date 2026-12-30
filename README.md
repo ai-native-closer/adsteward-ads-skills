@@ -2,6 +2,16 @@
 
 Use [AdSteward Ads](skills/adsteward-ads/SKILL.md) to compare Google Ads and Meta Ads profit after returns, plan a budget test and check whether the change paid off. One free install includes cross-channel budgeting, experiment tracking, two weekly workflows, six focused reviews and the field guides below. The scripts run locally with Python 3.10+. Try the synthetic examples without an account.
 
+## Try a review with just SKILL.md
+
+Open the [single file](https://github.com/ai-native-closer/adsteward-ads-skills/releases/latest/download/SKILL.md) in your agent and try this synthetic case. No account, API key or Python required for a small table.
+
+> These are two complete Google Search weeks in USD after conversion lag. The purchase event and tracking are unchanged. Last week I spent $600 on 600 clicks and 30 purchases. This week I spent $720 on 600 clicks and 20 purchases. My target is $30. Why did CPA rise and what should I check before touching bids?
+
+CPA rose from $20 to $36. At the old purchase rate, higher click prices explain $4 of the increase. Fewer purchases per click explain the remaining $12. Check tracked purchases against paid orders by device before changing bids. The $120 gap to target measures exposure.
+
+For full exports, use the complete installation below. Open **What to check first** in the weekly report for up to three checks ranked by exposure. The report flags incomplete comparisons and waits for conversion lag before ranking.
+
 ## Install one skill
 
 For Claude Code, Codex and other [Agent Skills clients](https://skills.sh/docs/cli) with Node.js installed, run

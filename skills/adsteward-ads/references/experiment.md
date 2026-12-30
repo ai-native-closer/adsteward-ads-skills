@@ -11,7 +11,7 @@ python3 scripts/experiment.py demo --out follow-up
 python3 scripts/experiment.py review follow-up --as-of 2026-06-23 --out pending
 ```
 
-The demo starts with the [portfolio example](portfolio.md), makes a plan, fills in [synthetic records](../assets/experiment/current.csv) and reviews them on July 7. Compare the two `readout.md` files. The June 23 review can check settings and spend while refunds are pending. The later result compares $290 and $360 after ads, a $70 difference against a $35 minimum. Each arm represents a separate $180/day market. Running both requires funding for both markets.
+The demo starts with the [portfolio example](portfolio.md), makes a plan, fills in [synthetic records](../assets/experiment/current.csv) and reviews them on July 7. The demo simulates confirmed measurement. A manual review requires a fresh `--verified` after checking assignment and measurement. Compare the two `readout.md` files. The June 23 review can check settings and spend while refunds are pending. The later result compares $290 and $360 after ads, a $70 difference against a $35 minimum. Each arm represents a separate $180/day market. Running both requires funding for both markets.
 
 ## Record the decision before exposure
 
