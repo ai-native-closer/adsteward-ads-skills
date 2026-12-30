@@ -207,6 +207,22 @@ class ReviewTests(unittest.TestCase):
             "Low volume",
         )
 
+    def test_creative_decline_without_a_comparable_peer(self):
+        def without_peer(period):
+            lines = (ROOT / FATIGUE / "assets" / period).read_text().splitlines()
+            return "\n".join(line for line in lines if "Field notes" not in line)
+
+        rows = self.real(
+            FATIGUE,
+            without_peer("current.csv"),
+            without_peer("previous.csv"),
+            ["--verified", "--as-of", "2026-06-05", "--lag", "7"],
+        )
+        self.assertEqual(
+            rows["Trail / Prospecting / Daybreak [301]"]["Decision"], "Verify peers"
+        )
+        self.assertNotIn("Test a new hook", self.console)
+
     def test_gap_not_zero(self):
         rows = self.sample(PMA)
         self.assertEqual(rows["Shopping / Water filter [0017]"]["Events"], "")

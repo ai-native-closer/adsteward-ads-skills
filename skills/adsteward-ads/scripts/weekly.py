@@ -5,6 +5,7 @@ import csv
 import os
 import tempfile
 from copy import copy
+from datetime import date, timedelta
 from functools import partial
 from pathlib import Path
 
@@ -66,6 +67,99 @@ def header(args, now, old):
     return lines
 
 
+def google_cost_split(row):
+    """Change click price first, then outcomes per click, using unrounded inputs."""
+    current, prior = row.item, row.before
+    if not prior or prior.unstable or current.unstable:
+        return None
+    if not all((current.cpa, prior.cpa, current.cvr, prior.cvr)):
+        return None
+    at_old_rate = (current.spend / current.clicks) / prior.cvr
+    price = at_old_rate - prior.cpa
+    rate = current.cpa - at_old_rate
+    return price, rate
+
+
+def google_check(row):
+    split = google_cost_split(row)
+    if not split or min(row.item.conversions, row.before.conversions) < 10:
+        return row.action
+    price, rate = split
+    if price + rate <= 0:
+        return row.action
+    if rate > price:
+        return "Match tracked events to business records by device. If both fell, check landing pages and traffic mix."
+    return "Compare click costs within the same queries and devices. Check competition and bids if the increase persists."
+
+
+def first_checks(args, now, old, rows, creative_checks=None):
+    """Rank once per campaign or ad set so child spend never enters twice."""
+    lines = ["## What to check first"]
+    if not args.mature:
+        hold = (
+            "Verify the event, attribution setting and conversion delay before acting."
+        )
+        if args.lag is not None and args.lag < (date.max - args.end).days:
+            ready = args.end + timedelta(days=args.lag + 1)
+            hold += (
+                f" Earliest mature export for this period is {ready} in account time."
+            )
+        lines.append(hold)
+    if now.keys() != old.keys():
+        lines.append(
+            "Match both exports to delivery and change history. Verify the new and absent rows before ranking spend."
+        )
+    if len(lines) > 1:
+        return lines
+
+    candidates = []
+    for row in rows:
+        item = row.item
+        gap = item.spend - args.cpa * item.conversions if args.cpa else 0
+        contribution = row.extra.get("CPA contribution") or 0
+        adverse = args.cpa is None and contribution > 0
+        flagged = row.priority == 1 or row.decision in ("Rank pressure", "Hold")
+        if gap <= 0 and not (adverse or flagged):
+            continue
+        if gap > 0:
+            reason = f"{amount(gap)} above target cost"
+        elif adverse:
+            reason = f"{contribution:+,.2f} to blended CPA"
+        else:
+            reason = row.decision
+        action = row.action
+        if row.decision == "Link CTR pressure" and creative_checks:
+            action = creative_checks.get(
+                identity(item.fields, "group", "group")[0], action
+            )
+        elif row.decision == "Stable or lower CPA" and gap > 0:
+            action = "CPA still misses the target. Check placement mix and post-click losses."
+        elif not args.meta and row.decision != "Hold":
+            action = google_check(row)
+        line = (
+            f"{label(item)} · {reason}. Spend {amount(item.spend)} · "
+            f"outcomes {count(item.conversions)}. {action}"
+        )
+        candidates.append((max(0, gap), contribution, item.spend, line))
+
+    if not candidates:
+        return [
+            *lines,
+            "No priority issue surfaced in the supplied data. Recheck after the next mature period.",
+        ]
+    if args.cpa:
+        spend, events, _ = overview(now.values())
+        net = spend - args.cpa * events
+        lines.append(
+            f"Target CPA {amount(args.cpa)} {args.currency}. Spend minus target × outcomes across all included rows "
+            f"is {net:+,.2f}. Individual gaps measure exposure before offsets."
+        )
+    ranked = sorted(candidates, reverse=True)[:3]
+    for index, (_, _, _, line) in enumerate(ranked, 1):
+        lines.append(f"{index}. {line}")
+    return lines
+
+
 def budget_holds(rows):
     # Exclude conflicting candidates before rationing the pool.
     holds = {}
@@ -100,14 +194,18 @@ def google_week(args, now, old):
         old,
         google_campaigns.analyze,
     )
-    lines = ["## Where CPA moved"]
+    lines = first_checks(args, now, old, rows)
+    lines.append("## Where CPA moved")
     effects = [row for row in rows if row.extra["CPA contribution"] is not None]
     effects.sort(key=lambda row: row.extra["CPA contribution"], reverse=True)
     if effects and effects[0].extra["CPA contribution"] > 0:
         row = effects[0]
-        lines.append(
-            f"Investigate {label(row.item)} first. {row.evidence} {row.action}"
-        )
+        detail = f"Largest upward contribution from {label(row.item)}. {row.evidence}"
+        split = google_cost_split(row)
+        if split:
+            price, rate = split
+            detail += f" CPA change from click cost {price:+,.2f}, then outcomes per click {rate:+,.2f}."
+        lines.append(f"{detail} {row.action}")
     else:
         lines.append(
             "No positive campaign contribution established. Check comparable volume and tracking."
@@ -224,12 +322,11 @@ def meta_week(args, now, old, on_target_groups):
         prior,
         meta_funnel.analyze,
     )
-    changed_groups = {key[:-1] for key in now.keys() ^ old.keys()}
     eligible_groups = {
         identity(row.item.fields, "group", "group")[0]
         for row in funnel
         if row.decision == "Link CTR pressure"
-    } - changed_groups
+    }
     creatives = section(
         args,
         "creatives",
@@ -244,9 +341,21 @@ def meta_week(args, now, old, on_target_groups):
         ),
     )
     by_group = {}
-    for row in creatives:
-        by_group.setdefault(row.item.scope, []).append(row)
-    lines = ["## Ad set drivers and creative decisions"]
+    checks = {}
+    for child in creatives:
+        by_group.setdefault(child.item.scope, []).append(child)
+        if child.decision == "Shared decline":
+            checks[child.item.scope] = (
+                "Several ads declined together. Check reach and placement mix before replacing any ad."
+            )
+        elif child.decision == "Test a new hook":
+            checks[child.item.scope] = (
+                f"Compare {label(child.item)} with a stable peer within placements before testing one opening."
+            )
+        elif child.decision in ("Verify peers", "Watch CPA"):
+            checks[child.item.scope] = child.action
+    lines = first_checks(args, now, old, funnel, checks)
+    lines.append("## Ad set drivers and creative decisions")
     for parent in funnel[:5]:
         key, _ = identity(parent.item.fields, "group", "group")
         children = by_group[key]
@@ -319,16 +428,17 @@ def publish(args, now, old):
         args.out = Path(work) / "review"
         lines = header(args, now, old)
         on_target_groups = {}
+        context = []
         if args.daily:
             args.out.mkdir()
             history = [ad_sets(ads) for ads in args.weeks] if args.meta else args.weeks
             context, on_target_groups = summarize(args, history)
-            lines.extend(context)
         lines.extend(
             meta_week(args, now, old, on_target_groups)
             if args.meta
             else google_week(args, now, old)
         )
+        lines.extend(context)
         (args.out / "weekly.md").write_text("\n\n".join(lines) + "\n", encoding="utf-8")
         os.rename(args.out, target)
     print("Saved", target / "weekly.md")

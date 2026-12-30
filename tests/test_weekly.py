@@ -255,6 +255,56 @@ class WeeklyTests(unittest.TestCase):
                         target.is_relative_to(self.skill) and target.is_file(), link
                     )
 
+    def test_priorities_measure_exposure_and_reconcile_one_campaign(self):
+        report = self.execute("google", "--demo")
+        first, details = report.split("## Where CPA moved")
+        self.assertIn("+180.00", first)
+        ranked = re.findall(
+            r"^\d+\. `([^`]+)` · ([\d,.]+) above target cost", first, re.MULTILINE
+        )
+        self.assertEqual(
+            ranked, [("Generic [102]", "900.00"), ("Accessories [103]", "160.00")]
+        )
+        effects = re.search(
+            r"click cost ([+\d.-]+), then outcomes per click ([+\d.-]+)\.", details
+        )
+        price, rate = map(float, effects.groups())
+        self.assertAlmostEqual(price, (1620 / 900 - 1200 / 860) / (40 / 860), places=2)
+        self.assertAlmostEqual(price + rate, 1620 / 18 - 1200 / 40)
+
+    def test_provisional_report_withholds_priority_ranking(self):
+        report = self.review(
+            "google", "--as-of", "2026-06-04", "--verified", "--lag", "7", *LIMITS
+        )
+        first = report.split("## Where CPA moved")[0]
+        self.assertIn("2026-06-05", first)
+        self.assertNotIn("above target cost", first)
+        self.assertFalse((self.out / "budget").exists())
+
+    def test_demo_respects_the_requested_maturity_boundary(self):
+        for date, ready in (
+            ("2026-06-05", False),
+            ("2026-06-11", False),
+            ("2026-06-12", True),
+        ):
+            report = self.execute(
+                "google", "--demo", "--lag", "14", "--as-of", date, folder=date
+            )
+            self.assertEqual((self.out / "budget").exists(), ready)
+            self.assertEqual("7.00 of 35.00" in report, ready)
+            if not ready:
+                self.assertIn("2026-06-12", report)
+
+    def test_meta_ranks_parent_spend_once_and_checks_shared_declines(self):
+        report = self.execute("meta", "--demo")
+        first = report.split("## Ad set drivers")[0]
+        self.assertIn("+461.00", first)
+        self.assertEqual(first.count("above target cost"), 3)
+        self.assertIn("270.00 above target cost", first)
+        self.assertIn("Several ads declined together", first)
+        self.assertIn("Daybreak", first)
+        self.assertNotIn("Sunrise", first)
+
     def test_weekly_budget_filters_rank_conflict_before_allocating(self):
         report = self.execute("google", "--demo")
         self.assertIn("CPA 26.14 → 42.77 (+16.63)", report)

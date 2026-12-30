@@ -22,6 +22,22 @@ def analyze(now, old, args, *, eligible_groups=None, on_target_groups=None):
     drops = Counter(
         now[k].scope for k, v in changes.items() if v is not None and v <= -0.2 + 1e-9
     )
+    changed_groups = {key[:-1] for key in now.keys() ^ old.keys()}
+    peers = {
+        now[key].scope
+        for key, change in changes.items()
+        if change is not None
+        and change > -0.2 + 1e-9
+        and now[key].spend > 0
+        and old[key].spend > 0
+    }
+    args.notes.append(
+        "A test needs the same ad roster and a comparable peer without a CTR flag in the same ad set."
+    )
+    if eligible_groups is not None:
+        args.notes.append(
+            "Weekly tests also require an ad-set CPA increase led by link CTR."
+        )
     rows = []
     for key, x in now.items():
         b = old.get(key)
@@ -56,17 +72,35 @@ def analyze(now, old, args, *, eligible_groups=None, on_target_groups=None):
                 "Check tracking and collect more events. Keep the control.",
                 2,
             )
-        elif delta >= 0.2 - 1e-9:
-            d, a, p = (
-                "Test a new hook",
-                "Check placements, then vary the opening only. Keep the original as control and compare mature CPA.",
-                1,
-            )
-        else:
+        elif delta < 0.2 - 1e-9:
             d, a, p = (
                 "Efficiency held",
                 "Keep the control. Lower click rate alone does not justify a refresh.",
                 3,
+            )
+        elif x.scope in changed_groups or x.scope not in peers:
+            d, a, p = (
+                "Verify peers",
+                "Reconcile the ad roster and find a comparable peer with stable link CTR before testing.",
+                2,
+            )
+        elif eligible_groups is not None and x.scope not in eligible_groups:
+            d, a, p = (
+                "Verify peers",
+                "Check whether link CTR drove the ad-set CPA increase before testing.",
+                2,
+            )
+        elif on_target_groups and x.scope in on_target_groups:
+            d, a, p = (
+                "Watch CPA",
+                f"Ad-set CPA meets target. {on_target_groups[x.scope]}. Recheck peer CTR and CPA after another mature week.",
+                2,
+            )
+        else:
+            d, a, p = (
+                "Test a new hook",
+                "Check placements, then vary the opening only. Keep the original as control and compare mature CPA.",
+                1,
             )
         rows.append(
             Finding(
@@ -84,26 +118,6 @@ def analyze(now, old, args, *, eligible_groups=None, on_target_groups=None):
                 },
             )
         )
-    if eligible_groups is not None:
-        args.notes.append(
-            "Weekly tests require an unchanged ad roster, an ad-set CPA increase led by link CTR and a comparable peer without a CTR flag."
-        )
-        peers = {row.item.scope for row in rows if row.decision == "No CTR flag"}
-        supported = peers & eligible_groups
-        for row in rows:
-            if row.decision == "Test a new hook" and row.item.scope not in supported:
-                row.decision = "Verify peers"
-                row.action = "Check the ad-set driver, roster changes and comparable peers before testing."
-                row.priority = 2
-            elif (
-                row.decision == "Test a new hook"
-                and on_target_groups
-                and row.item.scope in on_target_groups
-            ):
-                row.decision = "Watch CPA"
-                band = on_target_groups[row.item.scope]
-                row.action = f"Ad-set CPA meets target. {band}. Recheck peer CTR and CPA after another mature week."
-                row.priority = 2
     return rows, {"Hook tests": sum(r.decision == "Test a new hook" for r in rows)}
 
 

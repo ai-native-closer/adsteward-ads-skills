@@ -1190,9 +1190,14 @@ def load_review(kind, title, level, required, demo, argv=None):
         args.current = examples / "current.csv"
         if not args.daily:
             args.comparison = examples / ("history.csv" if negative else "previous.csv")
+        if args.end and args.end != date(2026, 5, 28):
+            p.error(
+                "The example exports end on 2026-05-28. Use --as-of to change the review date."
+            )
         args.end = date(2026, 5, 28)
-        args.as_of = date(2026, 6, 5)
-        args.lag = 7
+        args.as_of = args.as_of or date(2026, 6, 5)
+        if args.lag is None:
+            args.lag = 7
         args.verified = True
         args.currency = "USD"
         args.days = 7

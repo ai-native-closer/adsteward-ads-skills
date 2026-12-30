@@ -27,7 +27,9 @@ Inspect [the input shape](assets/current.csv) and [comparison](assets/previous.c
 
 ## Interpret the evidence
 
-Use relative link CTR loss and acquisition cost together. Flag at least 20% CTR loss after 1,000 impressions in both windows and 20 prior clicks. If two or more peers fall together investigate audience saturation, auction changes or placement mix first. Frequency gives context. Keep the original as a control if CPA is stable. For an isolated decline require at least ten events per window and 20% CPA deterioration before opening a creative test.
+Use relative link CTR loss and acquisition cost together. Flag at least 20% CTR loss after 1,000 impressions in both windows and 20 prior clicks. If two or more peers fall together investigate audience saturation, auction changes or placement mix first. Frequency gives context. Keep the original as a control if CPA is stable.
+
+For an isolated decline require at least ten events per window and 20% CPA deterioration. Check that both exports include the same ads and a comparable peer with spend and no link CTR flag in that ad set. With only one ad, request the complete ad set and hold the test. Check whether link CTR drove the ad-set CPA increase and whether the decline persists within placements before testing.
 
 For a test, name an alternative opening based on the actual asset if available. Keep the offer, copy, audience and landing page constant. Compare mature purchase CPA at equivalent exposure, include a buyer-defined loss limit and check qualified purchases before promotion. If assets are absent ask for the opening frames before speculating.
 
