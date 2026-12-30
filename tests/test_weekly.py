@@ -265,6 +265,10 @@ class WeeklyTests(unittest.TestCase):
         self.assertEqual(
             ranked, [("Generic [102]", "900.00"), ("Accessories [103]", "160.00")]
         )
+        self.assertIn("150 clicks", first)
+        rank_check = next(line for line in first.splitlines() if "Mid funnel" in line)
+        self.assertIn("rank 31.0%, to budget 4.0%", rank_check)
+        self.assertIn("ad relevance", rank_check)
         effects = re.search(
             r"click cost ([+\d.-]+), then outcomes per click ([+\d.-]+)\.", details
         )

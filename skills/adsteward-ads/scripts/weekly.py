@@ -21,6 +21,7 @@ from shared import (
     identity,
     load_review,
     overview,
+    pct,
     period,
     write_review,
 )
@@ -134,7 +135,13 @@ def first_checks(args, now, old, rows, creative_checks=None):
             )
         elif row.decision == "Stable or lower CPA" and gap > 0:
             action = "CPA still misses the target. Check placement mix and post-click losses."
-        elif not args.meta and row.decision != "Hold":
+        elif row.decision == "Rank pressure":
+            rank = pct(row.extra["Lost rank"])
+            budget = pct(row.extra["Lost budget"])
+            action = f"Lost Search impression share to rank {rank}, to budget {budget}. {row.action}"
+        elif row.decision == "Trace zero events":
+            action = f"{count(item.clicks)} clicks. {row.action}"
+        elif row.decision in ("Above target", "Monitor"):
             action = google_check(row)
         line = (
             f"{label(item)} · {reason}. Spend {amount(item.spend)} · "
